@@ -1,6 +1,7 @@
 import type { Database } from "@attijari-flare/db";
 import {
   categories,
+  chatMessages,
   merchants,
   statements,
   transactionAllocations,
@@ -284,12 +285,23 @@ describe("deleteStatementData", () => {
 
 describe("purgeUserData", () => {
   it("deletes every R2 object, vector and finance row of the user, and nothing of others", async () => {
+    await db.insert(chatMessages).values([
+      { userId: userA, role: "user", parts: [{ type: "text", text: "Made-up question" }] },
+      { userId: userB, role: "user", parts: [{ type: "text", text: "Made-up question" }] },
+    ]);
     const result = await purgeUserData({ db, env }, userA);
 
     expect(result).toEqual({ statements: 2, r2Objects: 6, vectors: 3 });
     expect([...r2.objects.keys()].every((key) => key.startsWith("statements/s3/"))).toBe(true);
     expect([...vectors.ids]).toEqual(["m-other"]);
-    for (const table of [statements, transactions, merchants, categories, transactionAllocations]) {
+    for (const table of [
+      statements,
+      transactions,
+      merchants,
+      categories,
+      transactionAllocations,
+      chatMessages,
+    ]) {
       const rows = await db.select({ userId: table.userId }).from(table);
       expect(rows.every((row) => row.userId === userB)).toBe(true);
     }

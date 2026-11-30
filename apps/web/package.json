@@ -24,6 +24,7 @@
     "@solidjs/web": "^2.0.0",
     "@tanstack/query-core": "5.107.1",
     "@tanstack/solid-query": "6.0.0-rc.6",
+    "ai": "7.0.185",
     "lucide": "^1.80.0",
     "solid-js": "^2.0.0",
     "varlock": "catalog:",

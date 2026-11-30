@@ -1,48 +1,20 @@
-import {
-  getMonthlyTotalsRaw,
-  getNeedsReviewRaw,
-  getSpendByCategoryRaw,
-  listReportStatements,
-} from "@attijari-flare/db/queries";
+import { getNeedsReviewRaw, listReportStatements } from "@attijari-flare/db/queries";
 
 import { protectedProcedure } from "../index";
 import {
   LOW_CONFIDENCE_THRESHOLD,
   REVIEW_LIST_LIMIT,
-  buildMonthlyTotals,
-  buildSpendByCategory,
-  groupSplitRows,
-  monthBounds,
+  monthlyReport,
+  spendByCategoryReport,
   summarizeStatementError,
 } from "../reports";
 import { monthRangeSchema, optionalMonthRangeSchema } from "../schemas/reports";
-
-// Reports for the dashboard. Sums are done in D1 so the Worker only merges small,
-// already-aggregated result sets (free plan: 10 ms CPU per request). Only debits that
-// have allocations are fetched row by row, so splits use the same pure allocation math
-// as the allocation editor.
-
-function sqlRange(range: { from?: string; to?: string }) {
-  return {
-    start: range.from ? monthBounds(range.from, range.from).start : undefined,
-    end: range.to ? monthBounds(range.to, range.to).end : undefined,
-  };
-}
 
 export const reportsRouter = {
   /** Money in, money out, net and statement closing balance per booking month. */
   monthly: protectedProcedure
     .input(optionalMonthRangeSchema)
-    .handler(async ({ context, input }) => {
-      const { rows, balances } = await getMonthlyTotalsRaw(context.db, {
-        userId: context.session.user.id,
-        range: sqlRange(input),
-      });
-      const totals = buildMonthlyTotals(rows, balances);
-      return totals.filter(
-        (row) => (!input.from || row.month >= input.from) && (!input.to || row.month <= input.to),
-      );
-    }),
+    .handler(({ context, input }) => monthlyReport(context.db, context.session.user.id, input)),
 
   /**
    * Debit spend per category for the months `from` to `to` inclusive, with allocations
@@ -50,25 +22,9 @@ export const reportsRouter = {
    */
   spendByCategory: protectedProcedure
     .input(monthRangeSchema)
-    .handler(async ({ context, input }) => {
-      const { unsplit, splitRows, categoryRows } = await getSpendByCategoryRaw(context.db, {
-        userId: context.session.user.id,
-        range: sqlRange(input),
-      });
-      return {
-        from: input.from,
-        to: input.to,
-        ...buildSpendByCategory(
-          unsplit.map((row) => ({
-            categoryId: row.categoryId,
-            isCash: Boolean(row.isCash),
-            amount: Number(row.amount),
-          })),
-          groupSplitRows(splitRows.map((row) => ({ ...row, isCash: Boolean(row.isCash) }))),
-          categoryRows,
-        ),
-      };
-    }),
+    .handler(({ context, input }) =>
+      spendByCategoryReport(context.db, context.session.user.id, input),
+    ),
 
   /** Every statement with its period, status, balances and transaction count. */
   statements: protectedProcedure.handler(({ context }) =>

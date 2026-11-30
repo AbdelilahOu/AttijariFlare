@@ -26,8 +26,8 @@ export default function Login() {
         }
         description={
           SIGNUPS_ENABLED
-            ? "Create a free AttijariFlare account to track spending from your Attijariwafa bank PDF statements in MAD, or sign in to your dashboard."
-            : "Sign in to your AttijariFlare dashboard. New sign-ups are paused while the CNDP declaration is completed; you can self-host AttijariFlare on your own Cloudflare account."
+            ? "Create a free AttijariFlare account to track spending from your Attijariwafa bank PDF statements in MAD, or sign in."
+            : "Sign in to AttijariFlare. New sign-ups are paused while the CNDP declaration is completed; you can self-host AttijariFlare on your own Cloudflare account."
         }
         path="/login"
       />

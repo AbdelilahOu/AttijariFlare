@@ -6,9 +6,9 @@ import {
   Check,
   FileCheck,
   FileText,
-  LayoutDashboard,
   Link2,
   Lock,
+  MessagesSquare,
   Minus,
   Plus,
   ScanText,
@@ -95,7 +95,7 @@ const FEATURES: { icon: IconNode; title: string; text: string }[] = [
   {
     icon: FileCheck,
     title: "Extraction checked against your balances",
-    text: "The sum of every extracted row has to land on the statement's closing balance. If it does not, the statement is flagged for review instead of quietly filling your dashboard with wrong totals.",
+    text: "The sum of every extracted row has to land on the statement's closing balance. If it does not, the statement is flagged for review instead of quietly giving you wrong totals.",
   },
   {
     icon: Sparkles,
@@ -108,9 +108,9 @@ const FEATURES: { icon: IconNode; title: string; text: string }[] = [
     text: "A 1 000 MAD ATM withdrawal is rarely one thing. Split it into groceries, transport and the rest, with equal-split and fill-remainder shortcuts.",
   },
   {
-    icon: LayoutDashboard,
-    title: "A monthly dashboard",
-    text: "Money in, money out, net and closing balance for any range of months, spending by category, and a list of what still needs your attention.",
+    icon: MessagesSquare,
+    title: "Ask in plain words",
+    text: "Ask what you spent on food in October or which transfers were the biggest this year. The answer comes with the matching transactions, totals and category bars, all added up from your rows, never by the model.",
   },
   {
     icon: Link2,
@@ -213,7 +213,7 @@ const FAQ: { question: string; answer: string }[] = [
   {
     question: "What if the AI gets something wrong?",
     answer:
-      "Every statement is checked against its opening and closing balance. When the totals do not match, the statement is marked Needs review. Categories the app was unsure about appear in the review list on your dashboard, and you can correct any of them. Deleting a statement and uploading it again runs the extraction again.",
+      "Every statement is checked against its opening and closing balance. When the totals do not match, the statement is marked Needs review. You can correct any category the app was unsure about on the Transactions page. Deleting a statement and uploading it again runs the extraction again.",
   },
   {
     question: "Does it work on my phone?",
@@ -309,8 +309,8 @@ function PrimaryCta(props: { signedIn: boolean; class?: string }) {
         </Show>
       }
     >
-      <a href="/dashboard" class={`btn-primary ${props.class ?? ""}`}>
-        Open your dashboard
+      <a href="/chat" class={`btn-primary ${props.class ?? ""}`}>
+        Open the app
       </a>
     </Show>
   );
