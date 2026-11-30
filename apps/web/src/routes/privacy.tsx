@@ -5,7 +5,7 @@ import Seo from "~/components/seo";
 // The public privacy notice. Keep it in step with PRIVACY.md (the long form) and bump
 // PRIVACY_POLICY_VERSION in packages/api/src/privacy.ts when a change needs new consent:
 // uploads are refused until the user accepts the current version.
-const PRIVACY_VERSION = "2026-11-27.2";
+const PRIVACY_VERSION = "2026-11-30.1";
 
 /** Privacy contact of the operator. Empty until the operator publishes one. */
 const PRIVACY_CONTACT = "contact@ar7al.dev";
@@ -42,6 +42,10 @@ const BLOCKS: Block[] = [
           include the names of people you send money to or receive it from), split allocations and
           their notes.
         </li>
+        <li>
+          Your chat with the assistant: your questions and its answers, with the transactions,
+          totals and statements it looked up to answer them.
+        </li>
         <li>When you accepted this notice, and which version.</li>
       </ul>
     ),
@@ -73,7 +77,29 @@ const BLOCKS: Block[] = [
           Vectorize to suggest categories. Merchants the app cannot place are sent with one sample
           description and your category names to the same language model.
         </li>
-        <li>Your dashboard reads only your own rows; every query is scoped to your account.</li>
+        <li>Every page reads only your own rows; every query is scoped to your account.</li>
+      </ol>
+    ),
+  },
+  {
+    title: "How the chat answers",
+    body: (
+      <ol>
+        <li>
+          Your question, your last few questions and answers (text only) and today's date are sent
+          to a language model (gpt-oss-120b on Workers AI).
+        </li>
+        <li>
+          The model can only ask the app to run read-only lookups on your own data: recent or
+          matching transactions, the largest debits or credits, spend by category, monthly totals,
+          and your statements. The app runs them for your account only and sends the model the
+          results: dates, descriptions as printed, amounts, category names and statement file names.
+          Totals are computed by the database; the model only quotes them.
+        </li>
+        <li>
+          The question, the answer and the looked-up results are saved so the conversation is there
+          when you come back.
+        </li>
       </ol>
     ),
   },
@@ -121,6 +147,7 @@ const BLOCKS: Block[] = [
           Deleted database rows can remain in Cloudflare D1's point-in-time recovery for up to 7
           days. Deleted PDFs are not kept.
         </li>
+        <li>Your chat: until you start a new chat, which deletes it, or delete your account.</li>
         <li>Server logs hold ids, counts and error kinds only, and expire after a few days.</li>
       </ul>
     ),
@@ -129,12 +156,13 @@ const BLOCKS: Block[] = [
     title: "Your rights",
     body: (
       <ul>
-        <li>See your data: it is all in the app (statements, transactions, categories).</li>
+        <li>See your data: it is all in the app (statements, transactions, categories, chat).</li>
         <li>Correct it: change any category or split; delete and re-upload a statement.</li>
         <li>
           Delete it: deleting a statement deletes its PDF, its transactions and splits, and the
-          merchants only it used. "Delete my account" in the account menu deletes everything,
-          including the PDFs and embeddings, then the account itself.
+          merchants only it used. "New chat" deletes the conversation. "Delete my account" in the
+          account menu deletes everything, including the PDFs and embeddings, then the account
+          itself.
         </li>
         <li>
           Under loi 09-08 you can also ask the controller for access, rectification or deletion, or

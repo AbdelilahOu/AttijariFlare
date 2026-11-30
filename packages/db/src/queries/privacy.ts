@@ -4,6 +4,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import type { Database } from "../index";
 import {
   categories,
+  chatMessages,
   merchants,
   statements,
   transactionAllocations,
@@ -151,6 +152,7 @@ export async function listUserMerchantIds(db: Database, params: { userId: string
 export async function deleteUserFinanceRows(db: Database, params: { userId: string }) {
   const { userId } = params;
   await runBatch(db, [
+    db.delete(chatMessages).where(eq(chatMessages.userId, userId)),
     db.delete(transactionAllocations).where(eq(transactionAllocations.userId, userId)),
     db.delete(transactions).where(eq(transactions.userId, userId)),
     db.delete(statements).where(eq(statements.userId, userId)),

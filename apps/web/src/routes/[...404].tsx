@@ -17,11 +17,11 @@ export default function NotFound() {
       <div>
         <h1 class="text-2xl font-semibold lg:text-3xl">Page not found</h1>
         <p class="mt-2 max-w-[44ch] text-ink-soft">
-          This address does not match any page. Check the link, or go back to your dashboard.
+          This address does not match any page. Check the link, or go back to the app.
         </p>
       </div>
-      <a href="/dashboard" class="btn-primary">
-        Go to the dashboard
+      <a href="/chat" class="btn-primary">
+        Go to the chat
       </a>
     </div>
   );

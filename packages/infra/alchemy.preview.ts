@@ -71,6 +71,10 @@ export default Alchemy.Stack(
           namespaceId: rateLimitNamespace(3),
           simple: { limit: 3, period: 60 },
         }),
+        CHAT_LIMIT: Cloudflare.RateLimit("CHAT_LIMIT", {
+          namespaceId: rateLimitNamespace(4),
+          simple: { limit: 10, period: 60 },
+        }),
         STATEMENT_INGEST: statementIngest,
         TXN_ENRICH: txnEnrich,
         STATEMENT_INGEST_QUEUE_NAME: statementIngest.pipe(Effect.map((queue) => queue.queueName)),

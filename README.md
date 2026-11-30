@@ -1,8 +1,8 @@
 # AttijariFlare
 
 Personal finance tracker for Attijariwafa bank statements: upload a PDF, it's extracted and
-categorized automatically (Workers AI + merchant-embedding kNN), and the dashboard reports on
-spend, allocations, and what needs review.
+categorized automatically (Workers AI + merchant-embedding kNN), and a chat answers questions
+about your money ("what did I spend on food in October?") with tables and charts computed in SQL.
 
 Built on [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack) (Solid, Hono, ORPC), deployed entirely on Cloudflare.
 
@@ -30,14 +30,14 @@ on deploy.
 
 Provisioned entirely by `packages/infra/alchemy.*.ts` — don't create resources via wrangler or the dashboard.
 
-| Binding            | Resource                              | Jurisdiction | Used for                           |
-| ------------------ | ------------------------------------- | ------------ | ---------------------------------- |
-| `DB`               | D1 database                           | `eu`         | All application data               |
-| `STATEMENTS`       | R2 bucket `statements`                | `eu`         | Original PDFs, extraction output   |
-| `STATEMENT_INGEST` | Queue (+ DLQ)                         | `eu`         | Upload → AI extraction             |
-| `TXN_ENRICH`       | Queue (+ DLQ)                         | `eu`         | Extraction → categorization        |
-| `VECTORIZE`        | Index `merchants` (1024 dims, cosine) | none offered | Merchant embeddings (`bge-m3`)     |
-| `AI`               | Workers AI                            | none offered | toMarkdown, extraction, embeddings |
+| Binding            | Resource                              | Jurisdiction | Used for                                 |
+| ------------------ | ------------------------------------- | ------------ | ---------------------------------------- |
+| `DB`               | D1 database                           | `eu`         | All application data                     |
+| `STATEMENTS`       | R2 bucket `statements`                | `eu`         | Original PDFs, extraction output         |
+| `STATEMENT_INGEST` | Queue (+ DLQ)                         | `eu`         | Upload → AI extraction                   |
+| `TXN_ENRICH`       | Queue (+ DLQ)                         | `eu`         | Extraction → categorization              |
+| `VECTORIZE`        | Index `merchants` (1024 dims, cosine) | none offered | Merchant embeddings (`bge-m3`)           |
+| `AI`               | Workers AI                            | none offered | toMarkdown, extraction, embeddings, chat |
 
 Every new resource must use `jurisdiction: "eu"` wherever Cloudflare offers one, in all three
 entry files. Vectorize, Workers AI, the rate-limit bindings and the Workers themselves have no
@@ -155,6 +155,11 @@ declaration with the CNDP under law 09-08 in Morocco.
 10 D1 databases per account on the free plan — prod + open previews must stay under that (local
 dev uses local D1). Previews are destroyed on PR close.
 
+Workers AI gives 10,000 neurons a day for free. A chat turn with `@cf/openai/gpt-oss-120b` is
+usually two model calls (pick a tool, then answer), about 1,500 input and 150 output tokens in
+total, roughly 60 neurons, so about 160 turns a day. `CHAT_LIMIT` allows 10 messages per user
+per minute. Statement extraction uses the same daily allowance.
+
 ## Project Structure
 
 ```
@@ -169,7 +174,8 @@ attijari-flare/
 │   │   ├── extraction/     # PDF -> markdown -> LLM extraction -> transactions
 │   │   ├── categorization/ # Merchant matching, kNN + LLM categorization
 │   │   ├── allocations/    # Splitting a transaction across categories
-│   │   └── reports/        # Pure aggregation for the dashboard
+│   │   ├── reports/        # Aggregation for the reports and the chat tools
+│   │   └── chat/           # Chat agent (AI SDK ToolLoopAgent) and its read-only tools
 │   ├── auth/
 │   └── db/
 │       └── queries/       # All DB reads/writes, one file per entity

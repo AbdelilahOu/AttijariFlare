@@ -2,7 +2,7 @@ import type { IconNode } from "lucide";
 import {
   CircleUser,
   FileText,
-  LayoutDashboard,
+  MessagesSquare,
   LogOut,
   Monitor,
   Moon,
@@ -25,7 +25,7 @@ import { setTheme, syncTheme, theme, type ThemeChoice } from "~/lib/theme";
 type NavItem = { href: string; label: string; short: string; icon: IconNode };
 
 const NAV: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", short: "Dashboard", icon: LayoutDashboard },
+  { href: "/chat", label: "Chat", short: "Chat", icon: MessagesSquare },
   { href: "/upload", label: "Statements", short: "Statements", icon: FileText },
   { href: "/transactions", label: "Transactions", short: "Transactions", icon: ReceiptText },
   { href: "/withdrawals", label: "Split debits", short: "Splits", icon: Split },
@@ -90,9 +90,9 @@ function PublicLayout(props: { children: Element }) {
               </Show>
             }
           >
-            <a href="/dashboard" class="btn-primary px-3 sm:px-4">
-              <span class="sm:hidden">Dashboard</span>
-              <span class="hidden sm:inline">Open dashboard</span>
+            <a href="/chat" class="btn-primary px-3 sm:px-4">
+              <span class="sm:hidden">Open</span>
+              <span class="hidden sm:inline">Open the app</span>
             </a>
           </Show>
         </div>

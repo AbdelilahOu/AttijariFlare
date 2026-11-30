@@ -1,4 +1,19 @@
-import { and, asc, count, desc, eq, gte, isNull, lte, ne, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  isNull,
+  lt,
+  lte,
+  ne,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 
 import type { Database } from "../index";
 import type { TransactionType } from "../schema/enums";
@@ -23,6 +38,12 @@ export type ListTransactionsParams = {
   categoryId?: string;
   statementId?: string;
   type?: TransactionType;
+  /** Inclusive booking date bounds, `YYYY-MM-DD`. */
+  from?: string;
+  to?: string;
+  direction?: "debit" | "credit";
+  /** "amount" puts the largest absolute amounts first. Defaults to newest first. */
+  sort?: "date" | "amount";
   /** Both the raw and normalized forms of the search text. */
   search?: { raw: string; normalized: string };
   page: number;
@@ -42,6 +63,10 @@ export async function listTransactions(db: Database, params: ListTransactionsPar
   else if (params.categoryId) filters.push(eq(transactions.categoryId, params.categoryId));
   if (params.statementId) filters.push(eq(transactions.statementId, params.statementId));
   if (params.type) filters.push(eq(transactions.type, params.type));
+  if (params.from) filters.push(gte(transactions.bookingDate, params.from));
+  if (params.to) filters.push(lte(transactions.bookingDate, params.to));
+  if (params.direction === "debit") filters.push(lt(transactions.amount, 0));
+  if (params.direction === "credit") filters.push(gt(transactions.amount, 0));
   if (params.search) {
     const raw = likePattern(params.search.raw);
     const normalized = likePattern(params.search.normalized);
@@ -82,6 +107,7 @@ export async function listTransactions(db: Database, params: ListTransactionsPar
       .leftJoin(merchants, eq(merchants.id, transactions.merchantId))
       .where(where)
       .orderBy(
+        ...(params.sort === "amount" ? [desc(sql`abs(${transactions.amount})`)] : []),
         desc(transactions.bookingDate),
         asc(transactions.statementId),
         asc(transactions.rowIndex),

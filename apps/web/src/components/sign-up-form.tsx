@@ -42,7 +42,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
             );
             return;
           }
-          navigate("/dashboard");
+          navigate("/chat");
         },
         onError: ({ error }) => {
           setError(authErrorMessage(error, "Could not create the account. Try again."));

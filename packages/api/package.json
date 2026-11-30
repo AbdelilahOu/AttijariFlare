@@ -11,12 +11,16 @@
     "test": "vp test run"
   },
   "dependencies": {
+    "@ai-sdk/provider": "4.0.39",
+    "@ai-sdk/provider-utils": "5.0.86",
     "@attijari-flare/auth": "workspace:*",
     "@attijari-flare/db": "workspace:*",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
+    "agents": "^0.34.1",
+    "ai": "^7.0.185",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
   },

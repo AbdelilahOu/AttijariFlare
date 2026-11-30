@@ -44,8 +44,8 @@ Sign-ups on the hosted instance stay paused (#24) until the CNDP has answered.
 
 - Name: AttijariFlare, personal finance tracker for Attijariwafa bank statements.
 - Purpose: let each user upload their own monthly PDF account statements to see their spending:
-  extraction of transactions, automatic categorization, monthly reports. Each user sees only
-  their own data.
+  extraction of transactions, automatic categorization, monthly reports, and a chat that
+  answers questions about their own transactions. Each user sees only their own data.
 - Not done: advertising, profiling, credit or risk scoring, sale, sharing, marketing emails.
 - Legal basis: the user's consent, recorded before the first upload (`user.privacy_accepted_at`
   and `privacy_policy_version`), and the provision of the service the user signed up for.

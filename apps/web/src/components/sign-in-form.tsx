@@ -42,7 +42,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
             );
             return;
           }
-          navigate("/dashboard");
+          navigate("/chat");
         },
         onError: ({ error }) => {
           setError(authErrorMessage(error, "Could not sign in. Try again."));

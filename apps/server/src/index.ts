@@ -1,3 +1,4 @@
+import { chatRequestSchema, streamChat } from "@attijari-flare/api/chat/index";
 import { logError } from "@attijari-flare/api/log";
 import { apiSecurityHeaders } from "@attijari-flare/api/security-headers";
 import { appRouter } from "@attijari-flare/api/routers/index";
@@ -81,7 +82,7 @@ app.on(["POST", "GET"], "/api/auth/*", async (c) => (await createAuth()).handler
 
 // Statement upload and "view source" live on plain Hono routes: the browser sends the upload
 // with XMLHttpRequest to get progress events, and the PDF opens directly in a new tab.
-async function statementDeps(c: HonoContext) {
+async function userDeps(c: HonoContext) {
   const context = await createContext({ context: c });
   const userId = context.session?.user.id;
   if (!userId) return null;
@@ -99,7 +100,7 @@ function statementErrorResponse(c: HonoContext, error: unknown) {
 }
 
 app.post("/api/statements", async (c) => {
-  const deps = await statementDeps(c);
+  const deps = await userDeps(c);
   if (!deps) return c.json({ code: "UNAUTHORIZED", message: "Sign in first." }, 401);
 
   const { success } = await ENV.UPLOAD_LIMIT.limit({ key: deps.userId });
@@ -133,7 +134,7 @@ app.post("/api/statements", async (c) => {
 });
 
 app.get("/api/statements/:id/original", async (c) => {
-  const deps = await statementDeps(c);
+  const deps = await userDeps(c);
   if (!deps) return c.json({ code: "UNAUTHORIZED", message: "Sign in first." }, 401);
 
   try {
@@ -149,6 +150,30 @@ app.get("/api/statements/:id/original", async (c) => {
   } catch (error) {
     return statementErrorResponse(c, error);
   }
+});
+
+app.post("/api/chat", async (c) => {
+  const deps = await userDeps(c);
+  if (!deps) return c.json({ code: "UNAUTHORIZED", message: "Sign in first." }, 401);
+
+  const { success } = await ENV.CHAT_LIMIT.limit({ key: deps.userId });
+  if (!success) return tooManyRequests(c, "Too many messages. Try again in a minute.");
+
+  const body = chatRequestSchema.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) {
+    return c.json(
+      { code: "BAD_REQUEST", message: "Expected a message of 1 to 1000 characters." },
+      400,
+    );
+  }
+
+  return streamChat({
+    db: deps.db,
+    ai: deps.env.AI,
+    userId: deps.userId,
+    text: body.data.text,
+    waitUntil: (promise) => c.executionCtx.waitUntil(promise),
+  });
 });
 
 export const apiHandler = new OpenAPIHandler(appRouter, {
