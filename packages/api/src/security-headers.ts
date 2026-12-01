@@ -20,7 +20,8 @@ export type WebCspOptions = {
 
 export function webContentSecurityPolicy({ nonce, apiOrigin, dev = false }: WebCspOptions): string {
   const nonceSource = `'nonce-${nonce}'`;
-  const connect = ["'self'", apiOrigin];
+  // The chat WebSocket: not every browser lets an https source match wss.
+  const connect = ["'self'", apiOrigin, apiOrigin.replace(/^http/, "ws")];
   if (dev) connect.push("ws:", "wss:");
   return serializeCsp({
     "default-src": ["'self'"],

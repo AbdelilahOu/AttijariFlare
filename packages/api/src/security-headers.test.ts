@@ -37,7 +37,11 @@ describe("web CSP", () => {
 
   test("locks down the rest", () => {
     expect(csp.get("default-src")).toEqual(["'self'"]);
-    expect(csp.get("connect-src")).toEqual(["'self'", API_ORIGIN]);
+    expect(csp.get("connect-src")).toEqual([
+      "'self'",
+      API_ORIGIN,
+      API_ORIGIN.replace(/^https:/, "wss:"),
+    ]);
     expect(csp.get("object-src")).toEqual(["'none'"]);
     expect(csp.get("frame-ancestors")).toEqual(["'none'"]);
     expect(csp.get("base-uri")).toEqual(["'self'"]);
