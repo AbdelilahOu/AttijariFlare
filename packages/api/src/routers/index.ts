@@ -4,7 +4,6 @@ import { publicProcedure } from "../index";
 import { accountRouter } from "./account";
 import { allocationsRouter } from "./allocations";
 import { categoriesRouter } from "./categories";
-import { chatRouter } from "./chat";
 import { extractionRouter } from "./extraction";
 import { reportsRouter } from "./reports";
 import { statementsRouter } from "./statements";
@@ -20,7 +19,6 @@ export const appRouter = {
   reports: reportsRouter,
   statements: statementsRouter,
   categories: categoriesRouter,
-  chat: chatRouter,
   transactions: transactionsRouter,
 };
 export type AppRouter = typeof appRouter;

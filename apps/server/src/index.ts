@@ -1,4 +1,3 @@
-import { chatRequestSchema, streamChat } from "@attijari-flare/api/chat/index";
 import { logError } from "@attijari-flare/api/log";
 import { apiSecurityHeaders } from "@attijari-flare/api/security-headers";
 import { appRouter } from "@attijari-flare/api/routers/index";
@@ -19,6 +18,7 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 
 import type { CloudflareEnv } from "../cloudflare-env";
+import { CHAT_USER_HEADER, ChatAgent } from "./chat-agent";
 import { createContext } from "./context";
 import { ENV } from "./env.server";
 import { queue } from "./queues";
@@ -152,28 +152,26 @@ app.get("/api/statements/:id/original", async (c) => {
   }
 });
 
-app.post("/api/chat", async (c) => {
+// The chat is a WebSocket to the user's ChatAgent Durable Object. Browsers send cookies with
+// the handshake and CORS does not cover WebSockets, so the origin is checked here.
+app.get("/api/chat", async (c) => {
+  if (c.req.header("Upgrade")?.toLowerCase() !== "websocket") {
+    return c.json({ code: "UPGRADE_REQUIRED", message: "Expected a WebSocket." }, 426);
+  }
+  if (c.req.header("Origin") !== ENV.CORS_ORIGIN) {
+    return c.json({ code: "FORBIDDEN", message: "Unknown origin." }, 403);
+  }
   const deps = await userDeps(c);
   if (!deps) return c.json({ code: "UNAUTHORIZED", message: "Sign in first." }, 401);
 
-  const { success } = await ENV.CHAT_LIMIT.limit({ key: deps.userId });
-  if (!success) return tooManyRequests(c, "Too many messages. Try again in a minute.");
-
-  const body = chatRequestSchema.safeParse(await c.req.json().catch(() => null));
-  if (!body.success) {
-    return c.json(
-      { code: "BAD_REQUEST", message: "Expected a message of 1 to 1000 characters." },
-      400,
-    );
-  }
-
-  return streamChat({
-    db: deps.db,
-    ai: deps.env.AI,
-    userId: deps.userId,
-    text: body.data.text,
-    waitUntil: (promise) => c.executionCtx.waitUntil(promise),
-  });
+  const agent = ENV.CHAT.jurisdiction("eu").getByName(deps.userId);
+  const upgrade = await agent.fetch(
+    new Request(c.req.url, {
+      headers: { Upgrade: "websocket", [CHAT_USER_HEADER]: deps.userId },
+    }),
+  );
+  // A fresh response, so the header middleware can still write to it.
+  return new Response(null, { status: upgrade.status, webSocket: upgrade.webSocket });
 });
 
 export const apiHandler = new OpenAPIHandler(appRouter, {
@@ -226,6 +224,8 @@ app.use("/*", async (c, next) => {
 app.get("/", (c) => {
   return c.text("OK");
 });
+
+export { ChatAgent };
 
 export default {
   fetch: app.fetch,

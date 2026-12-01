@@ -1,5 +1,5 @@
 import type { ChatUIMessage } from "@attijari-flare/api/chat/agent";
-import { AbstractChat, type ChatState, type ChatStatus, DefaultChatTransport } from "ai";
+import { AbstractChat, type ChatState, type ChatStatus, WebSocketChatTransport } from "ai";
 import { createSignal } from "solid-js";
 
 import { ENV } from "~/env.public";
@@ -60,32 +60,42 @@ class SolidChatState implements ChatState<ChatUIMessage> {
   snapshot = <T>(thing: T): T => structuredClone(thing);
 }
 
+/** Earlier messages sent with each question; the server keeps the text of the last 10. */
+const HISTORY_SENT = 10;
+
+/**
+ * The conversation lives only here, in the page: nothing is stored on the server. Each
+ * question goes over one WebSocket to the user's chat Durable Object with the text of the
+ * earlier messages, and a reload starts a new chat.
+ */
 export class Chat extends AbstractChat<ChatUIMessage> {
-  constructor(messages: ChatUIMessage[]) {
-    super({
-      state: new SolidChatState(messages),
-      transport: new DefaultChatTransport({
-        api: `${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/api/chat`,
-        credentials: "include",
-        // The server keeps the history; it only needs the new message.
-        prepareSendMessagesRequest: ({ messages }) => {
-          const last = messages[messages.length - 1];
-          const text =
-            last?.parts.map((part) => (part.type === "text" ? part.text : "")).join("") ?? "";
-          return { body: { text } };
-        },
+  #transport: WebSocketChatTransport<ChatUIMessage>;
+
+  constructor(messages: ChatUIMessage[] = []) {
+    const transport = new WebSocketChatTransport<ChatUIMessage>({
+      url: `${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/api/chat`,
+      prepareSendMessagesRequest: ({ messages }) => ({
+        messages: messages.slice(-HISTORY_SENT).map((message) => ({
+          ...message,
+          parts: message.parts.filter((part) => part.type === "text"),
+        })),
+        // Nothing else the server reads.
+        body: {},
+        headers: {},
       }),
     });
+    super({ state: new SolidChatState(messages), transport });
+    this.#transport = transport;
+  }
+
+  /** Closes the WebSocket; a later question opens a new one. */
+  close() {
+    this.#transport.close();
   }
 }
 
-/** The server answers errors as `{ message }` JSON; the transport passes the raw body on. */
+/** Errors the server sends are written for people; the transport's own are not. */
 export function chatErrorMessage(error: Error): string {
-  try {
-    const body = JSON.parse(error.message) as { message?: unknown };
-    if (typeof body.message === "string") return body.message;
-  } catch {
-    // Not JSON: a network or stream error.
-  }
+  if (error.message && !error.message.startsWith("WebSocket chat")) return error.message;
   return "The assistant could not answer. Try again in a moment.";
 }

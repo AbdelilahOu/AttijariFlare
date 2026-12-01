@@ -30,14 +30,15 @@ on deploy.
 
 Provisioned entirely by `packages/infra/alchemy.*.ts` — don't create resources via wrangler or the dashboard.
 
-| Binding            | Resource                              | Jurisdiction | Used for                                 |
-| ------------------ | ------------------------------------- | ------------ | ---------------------------------------- |
-| `DB`               | D1 database                           | `eu`         | All application data                     |
-| `STATEMENTS`       | R2 bucket `statements`                | `eu`         | Original PDFs, extraction output         |
-| `STATEMENT_INGEST` | Queue (+ DLQ)                         | `eu`         | Upload → AI extraction                   |
-| `TXN_ENRICH`       | Queue (+ DLQ)                         | `eu`         | Extraction → categorization              |
-| `VECTORIZE`        | Index `merchants` (1024 dims, cosine) | none offered | Merchant embeddings (`bge-m3`)           |
-| `AI`               | Workers AI                            | none offered | toMarkdown, extraction, embeddings, chat |
+| Binding            | Resource                              | Jurisdiction      | Used for                                               |
+| ------------------ | ------------------------------------- | ----------------- | ------------------------------------------------------ |
+| `DB`               | D1 database                           | `eu`              | All application data                                   |
+| `STATEMENTS`       | R2 bucket `statements`                | `eu`              | Original PDFs, extraction output                       |
+| `STATEMENT_INGEST` | Queue (+ DLQ)                         | `eu`              | Upload → AI extraction                                 |
+| `TXN_ENRICH`       | Queue (+ DLQ)                         | `eu`              | Extraction → categorization                            |
+| `VECTORIZE`        | Index `merchants` (1024 dims, cosine) | none offered      | Merchant embeddings (`bge-m3`)                         |
+| `AI`               | Workers AI                            | none offered      | toMarkdown, extraction, embeddings, chat               |
+| `CHAT`             | Durable Object class `ChatAgent`      | `eu` (per object) | One per user: chat WebSocket and agent, stores nothing |
 
 Every new resource must use `jurisdiction: "eu"` wherever Cloudflare offers one, in all three
 entry files. Vectorize, Workers AI, the rate-limit bindings and the Workers themselves have no
@@ -155,6 +156,12 @@ declaration with the CNDP under law 09-08 in Morocco.
 10 D1 databases per account on the free plan — prod + open previews must stay under that (local
 dev uses local D1). Previews are destroyed on PR close.
 
+The chat is a WebSocket from the page to the user's `ChatAgent` Durable Object
+(`apps/server/src/chat-agent.ts`), opened with `ENV.CHAT.jurisdiction("eu")`. It speaks the AI
+SDK `WebSocketChatTransport` protocol and runs the agent next to the EU D1 database. Nothing is
+stored: the page holds the conversation and sends the text of the last 10 messages with each
+question.
+
 Workers AI gives 10,000 neurons a day for free. A chat turn with `@cf/openai/gpt-oss-120b` is
 usually two model calls (pick a tool, then answer), about 1,500 input and 150 output tokens in
 total, roughly 60 neurons, so about 160 turns a day. `CHAT_LIMIT` allows 10 messages per user
@@ -166,7 +173,7 @@ per minute. Statement extraction uses the same daily allowance.
 attijari-flare/
 ├── apps/
 │   ├── web/              # Frontend (Solid)
-│   └── server/           # Backend (Hono, ORPC, queue consumers)
+│   └── server/           # Backend (Hono, ORPC, queue consumers, ChatAgent Durable Object)
 ├── packages/
 │   ├── api/
 │   │   ├── schemas/        # oRPC input validation (zod), one file per router
@@ -175,7 +182,7 @@ attijari-flare/
 │   │   ├── categorization/ # Merchant matching, kNN + LLM categorization
 │   │   ├── allocations/    # Splitting a transaction across categories
 │   │   ├── reports/        # Aggregation for the reports and the chat tools
-│   │   └── chat/           # Chat agent (AI SDK ToolLoopAgent) and its read-only tools
+│   │   └── chat/           # Chat agent (AI SDK ToolLoopAgent), its read-only tools, WebSocket protocol
 │   ├── auth/
 │   └── db/
 │       └── queries/       # All DB reads/writes, one file per entity

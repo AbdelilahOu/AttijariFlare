@@ -1,12 +1,11 @@
 import type { Database } from "@attijari-flare/db";
-import { deleteChatMessages, insertChatMessages } from "@attijari-flare/db/queries";
 import { categories, statements, transactions, user } from "@attijari-flare/db/schema/index";
 import { createTestDb } from "@attijari-flare/db/testing";
-import type { Tool } from "ai";
+import type { Tool, UIMessage, WebSocketChatTransportResponse } from "ai";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
-import { listChatHistory } from "./index";
 import { createChatAgent } from "./agent";
+import { MODEL_HISTORY_LIMIT, createChatConnection, modelHistory } from "./index";
 
 // All fixtures are made up.
 
@@ -88,23 +87,88 @@ describe("chat tools", () => {
   });
 });
 
-describe("chat history", () => {
-  it("is per user, oldest first, and cleared per user", async () => {
-    await insertChatMessages(db, {
+const message = (id: string, role: UIMessage["role"], parts: UIMessage["parts"]): UIMessage => ({
+  id,
+  role,
+  parts,
+});
+const text = (value: string) => [{ type: "text" as const, text: value }];
+
+describe("modelHistory", () => {
+  it("keeps the text of the last messages and drops tool parts", () => {
+    const messages = [
+      ...Array.from({ length: 12 }, (_, at) =>
+        message(`m${at}`, at % 2 === 0 ? "user" : "assistant", text(`Made-up ${at}`)),
+      ),
+      message("tool", "assistant", [
+        { type: "tool-recentTransactions", toolCallId: "c", state: "input-available", input: {} },
+      ] as never),
+      message("q", "user", text("  Made-up question  ")),
+    ];
+    const history = modelHistory(messages)!;
+    expect(history.length).toBeLessThanOrEqual(MODEL_HISTORY_LIMIT);
+    expect(history.at(-1)).toEqual(message("q", "user", text("Made-up question")));
+    expect(history.some((entry) => entry.id === "tool")).toBe(false);
+  });
+
+  it("refuses a conversation that does not end with a question of the allowed length", () => {
+    expect(modelHistory([])).toBeNull();
+    expect(modelHistory([message("a", "assistant", text("Made-up"))])).toBeNull();
+    expect(modelHistory([message("q", "user", text("   "))])).toBeNull();
+    expect(modelHistory([message("q", "user", text("x".repeat(1001)))])).toBeNull();
+    expect(modelHistory([message("s", "system", text("Made-up"))])).toBeNull();
+  });
+});
+
+describe("chat connection", () => {
+  function connect(allowed = true) {
+    const frames: WebSocketChatTransportResponse[] = [];
+    const connection = createChatConnection({
+      db,
+      ai: {} as Ai,
       userId: "a",
-      messages: [
-        { id: "m1", role: "user", parts: [{ type: "text", text: "Made-up question" }] },
-        { id: "m2", role: "assistant", parts: [{ type: "text", text: "Made-up answer" }] },
-      ],
+      limiter: { limit: async () => ({ success: allowed }) },
+      send: (frame) => frames.push(frame),
     });
-    await insertChatMessages(db, {
-      userId: "b",
-      messages: [{ id: "m3", role: "user", parts: [{ type: "text", text: "Other" }] }],
+    return { frames, connection };
+  }
+  const send = (messages: UIMessage[], requestId = "r1") =>
+    JSON.stringify({
+      type: "send",
+      requestId,
+      id: "chat",
+      trigger: "submit-message",
+      messageId: undefined,
+      messages,
+      headers: {},
+      body: {},
+      metadata: undefined,
     });
 
-    expect((await listChatHistory(db, "a")).map((message) => message.id)).toEqual(["m1", "m2"]);
-    await deleteChatMessages(db, { userId: "a" });
-    expect(await listChatHistory(db, "a")).toEqual([]);
-    expect((await listChatHistory(db, "b")).map((message) => message.id)).toEqual(["m3"]);
+  it("has nothing to resume, because answers are not kept", async () => {
+    const { frames, connection } = connect();
+    await connection.receive(
+      JSON.stringify({ type: "resume", requestId: "r1", id: "chat", headers: {}, body: {} }),
+    );
+    expect(frames).toEqual([{ type: "no-active", requestId: "r1" }]);
+  });
+
+  it("answers an invalid question or a rate-limited user with an error", async () => {
+    const invalid = connect();
+    await invalid.connection.receive(send([message("q", "user", text(""))]));
+    expect(invalid.frames).toMatchObject([{ type: "error", requestId: "r1" }]);
+
+    const limited = connect(false);
+    await limited.connection.receive(send([message("q", "user", text("Made-up question"))]));
+    expect(limited.frames).toEqual([
+      { type: "error", requestId: "r1", errorText: "Too many messages. Try again in a minute." },
+    ]);
+  });
+
+  it("drops frames it cannot read", async () => {
+    const { frames, connection } = connect();
+    await connection.receive("not json");
+    await connection.receive(JSON.stringify({ type: "send" }));
+    expect(frames).toEqual([]);
   });
 });
