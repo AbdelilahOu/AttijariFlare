@@ -22,11 +22,7 @@ For each transaction:
 
 Rows that are only totals (total des mouvements, total debit, total credit), page headers or balance lines are not transactions. If this part holds no transactions, return an empty array.`;
 
-/**
- * Builds the chat messages for one chunk. `header` is the beginning of the statement,
- * passed with later chunks so the model knows the period (for year inference) and the
- * column order, without extracting rows from it twice.
- */
+/** `header` gives later chunks the period and column order without extracting its rows twice. */
 export function buildChunkMessages(input: {
   chunk: string;
   index: number;
@@ -49,7 +45,6 @@ export function buildChunkMessages(input: {
   ];
 }
 
-/** Message appended when the previous answer was not valid, so the retry can correct it. */
 export function buildRetryMessage(error: string): ChatMessage {
   return {
     role: "user",

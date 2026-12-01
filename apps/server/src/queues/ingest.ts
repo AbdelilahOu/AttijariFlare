@@ -10,7 +10,6 @@ import type { CloudflareEnv } from "../../cloudflare-env";
 // First delivery plus the consumer's maxRetries (3). After the last one the message goes to the DLQ.
 const MAX_ATTEMPTS = 4;
 
-/** Consumer for `statement-ingest`: extracts the transactions of one uploaded statement per message. */
 export async function statementIngestQueue(
   batch: MessageBatch<StatementIngestMessage>,
   env: CloudflareEnv,

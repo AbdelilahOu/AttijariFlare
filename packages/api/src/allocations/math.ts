@@ -1,5 +1,4 @@
-// Pure allocation math. All amounts are integer centimes (MAD).
-// Transaction amounts are signed (debits negative); allocation parts are positive.
+// Amounts are integer centimes: transaction amounts are signed, allocation parts positive.
 
 export type AllocationPart = {
   amount: number;
@@ -14,7 +13,6 @@ export type AllocationIssue =
   | { code: "OVER_ALLOCATED"; allocated: number; available: number };
 
 export type AllocationSummary = {
-  /** |transaction amount| in centimes. */
   total: number;
   allocated: number;
   remainder: number;
@@ -69,11 +67,7 @@ export function describeAllocationIssue(issue: AllocationIssue): string {
   }
 }
 
-/**
- * Splits `total` centimes into `parts` integer amounts that sum exactly to `total`.
- * The leftover centimes from integer division go one each to the first parts,
- * so amounts differ by at most one centime.
- */
+/** Leftover centimes go one each to the first parts, so the parts sum exactly to `total`. */
 export function splitEqually(total: number, parts: number): number[] {
   if (!Number.isInteger(total) || total < 0) {
     throw new RangeError("total must be a non-negative integer");
@@ -87,20 +81,12 @@ export function splitEqually(total: number, parts: number): number[] {
 }
 
 export type BreakdownEntry = {
-  /** null when the transaction (or its remainder) has no category yet. */
   categoryId: string | null;
-  /** Signed centimes, same sign as the transaction amount. */
   amount: number;
   source: "allocation" | "parent";
 };
 
-/**
- * Effective category breakdown of one transaction for reports.
- * Allocations override the parent category for their share; whatever is not
- * allocated stays on the transaction's own category. Amounts keep the transaction's
- * sign (debits negative) and always sum to the transaction amount.
- * Entries with the same category and source are merged; zero remainders are dropped.
- */
+// Allocations take their share; the rest stays on the transaction's own category, with its sign.
 export function effectiveCategoryBreakdown(
   transaction: { amount: number; categoryId: string | null },
   allocations: readonly { amount: number; categoryId: string }[],
@@ -126,10 +112,6 @@ export function effectiveCategoryBreakdown(
   return entries;
 }
 
-/**
- * Sums effective breakdowns across many transactions into signed totals per category.
- * The key `null` collects uncategorized amounts.
- */
 export function aggregateCategoryTotals(
   items: readonly {
     transaction: { amount: number; categoryId: string | null };

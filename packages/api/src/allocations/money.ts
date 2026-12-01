@@ -1,9 +1,4 @@
-// Conversions between user-facing MAD strings and integer centimes.
-
-/**
- * Parses a MAD amount typed by the user ("100", "99.5", "1 234,56") into centimes.
- * Returns null for empty, negative, or malformed input, or more than 2 decimals.
- */
+// Accepts "100", "99.5", "1 234,56"; null for empty, negative or malformed input, or >2 decimals.
 export function parseMadToCentimes(input: string): number | null {
   const cleaned = input
     .trim()
@@ -15,7 +10,6 @@ export function parseMadToCentimes(input: string): number | null {
   return Number.isSafeInteger(centimes) ? centimes : null;
 }
 
-/** Formats centimes as a plain MAD decimal string, e.g. 10050 -> "100.50", -300 -> "-3.00". */
 export function centimesToMad(centimes: number): string {
   const sign = centimes < 0 ? "-" : "";
   const abs = Math.abs(centimes);

@@ -1,27 +1,19 @@
 import { aggregateCategoryTotals, effectiveCategoryBreakdown } from "../allocations/math";
 
-// Spend by category with allocations applied. Inputs are signed debit amounts
-// (negative centimes); the result reports spend as positive centimes.
-//
-// Cash withdrawals are special: until the user says how the cash was spent, the
-// unallocated part of a withdrawal is reported as "unallocated cash", never under the
-// withdrawal's own category and never as "uncategorized". Allocated parts of any debit
-// go to the allocation's category.
+// Until the user allocates it, a cash withdrawal's remainder is reported as unallocated cash,
+// never under its own category or as uncategorized.
 
-/** Debits without allocations, already summed in SQL per (category, is cash). */
 export type UnsplitSpendRow = {
   categoryId: string | null;
   isCash: boolean;
   amount: number;
 };
 
-/** One debit that has allocations, with its parts in allocation order. */
 export type SplitSpendItem = {
   transaction: { amount: number; categoryId: string | null; isCash: boolean };
   allocations: readonly { amount: number; categoryId: string }[];
 };
 
-/** A joined row (transaction x allocation) as returned by SQL, ordered by transaction. */
 export type SplitSpendRow = {
   transactionId: string;
   amount: number;
@@ -43,22 +35,16 @@ export type CategorySpend = {
   name: string;
   color: string | null;
   kind: string;
-  /** Positive centimes spent. */
   amount: number;
 };
 
 export type SpendByCategory = {
-  /** Categorized spend, largest first. */
   categories: CategorySpend[];
-  /** Positive centimes of non-cash debits without a category. */
   uncategorized: number;
-  /** Positive centimes of cash withdrawals not yet allocated. */
   unallocatedCash: number;
-  /** Positive centimes of all debits: categories + uncategorized + unallocated cash. */
   total: number;
 };
 
-/** Groups joined transaction x allocation rows into one item per transaction. */
 export function groupSplitRows(rows: readonly SplitSpendRow[]): SplitSpendItem[] {
   const items = new Map<
     string,
@@ -83,8 +69,6 @@ export function buildSpendByCategory(
   split: readonly SplitSpendItem[],
   categories: readonly CategoryInfo[],
 ): SpendByCategory {
-  // Signed totals per category (null = uncategorized) for everything except the
-  // unallocated part of cash withdrawals.
   const items: Parameters<typeof aggregateCategoryTotals>[0][number][] = [];
   let cash = 0;
 

@@ -21,7 +21,6 @@ export type ReconciliationIssue =
 
 export type Reconciliation = {
   ok: boolean;
-  /** Sum of all transaction amounts, in centimes. */
   sum: number;
   /** "forward" when running balances follow the listed order, "reverse" when newest-first. */
   order: "forward" | "reverse" | null;
@@ -30,17 +29,10 @@ export type Reconciliation = {
   issues: ReconciliationIssue[];
 };
 
-/** At most this many running-balance mismatches are reported. */
 const MAX_ROW_ISSUES = 10;
 
-/**
- * Checks opening + sum(amounts) == closing and, where rows carry a balance, that each
- * balance equals the previous balance plus the row amount. All values are centimes.
- *
- * When a row's balance delta equals the row amount with the opposite sign, the model got
- * the debit/credit side wrong; the sign is corrected (in the returned rows) and the row is
- * listed in `signFixes`. Statements listed newest-first are detected and checked in reverse.
- */
+// A row whose balance delta is minus its amount had its debit/credit side wrong: the sign is
+// fixed and the row listed in `signFixes`. Newest-first statements are checked in reverse.
 export function reconcile(input: {
   openingBalance: number | null;
   closingBalance: number | null;

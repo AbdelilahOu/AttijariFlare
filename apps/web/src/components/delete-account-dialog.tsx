@@ -7,11 +7,6 @@ import { FieldError, Spinner } from "~/components/ui";
 import { authClient } from "~/lib/auth-client";
 import { authErrorMessage } from "~/lib/auth-errors";
 
-/**
- * "Delete my account": better-auth checks the password, the server deletes every PDF,
- * embedding and finance row of the user (packages/api/src/privacy.ts purgeUserData), then
- * the user, its sessions and credentials.
- */
 export default function DeleteAccountDialog(props: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();

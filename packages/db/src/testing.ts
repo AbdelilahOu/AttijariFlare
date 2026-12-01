@@ -1,6 +1,4 @@
-// Test helper: an in-memory SQLite database (libsql) with every migration applied, typed as
-// the app's D1 `Database`. Drizzle's SQLite query builder is the same for both drivers, so
-// the queries under test run unchanged. Not for production code.
+// In-memory libsql with every migration applied; Drizzle's SQLite builder is the same as for D1.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

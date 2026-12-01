@@ -9,17 +9,9 @@ export type AuthConfig = {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   CORS_ORIGIN: string;
-  /**
-   * Single-user guard. When enabled (the default), creating a user is refused once
-   * any user exists, which disables email sign-up after the owner has registered.
-   * Set to "false" to allow additional sign-ups.
-   */
+  /** Refuses to create a user once one exists, unless set to "false". */
   SINGLE_USER?: string | boolean;
-  /**
-   * Master sign-up switch. Off unless explicitly set to "true": email sign-up is then
-   * refused by better-auth itself and any user creation is blocked, while existing
-   * accounts keep signing in. When on, the SINGLE_USER guard still applies.
-   */
+  // Off unless "true". Existing accounts keep signing in, and SINGLE_USER still applies when on.
   SIGNUPS_ENABLED?: string | boolean;
 };
 
@@ -38,11 +30,7 @@ export function isSignupsEnabled(value: AuthConfig["SIGNUPS_ENABLED"]): boolean 
 export const IP_ADDRESS_HEADERS = ["cf-connecting-ip"];
 
 export type AuthHooks = {
-  /**
-   * Deletes everything the user owns outside the auth tables (R2, Vectorize, finance rows).
-   * Runs before better-auth deletes the user; a throw aborts the deletion so it can be
-   * retried, and nothing of the user is left half-deleted in the auth tables.
-   */
+  /** A throw aborts the deletion so it can be retried, with nothing left half-deleted. */
   purgeUserData?: (userId: string) => Promise<void>;
 };
 
@@ -86,9 +74,8 @@ export function createAuth(
     advanced: {
       ipAddress: { ipAddressHeaders: IP_ADDRESS_HEADERS },
       defaultCookieAttributes: {
-        // Web and API share the registrable domain (ar7al.dev, or localhost in dev), so requests
-        // from the web app to the API are same-site and Lax cookies are sent. The cookie has no
-        // Domain attribute, so it stays host-only on the API hostname of its own stage.
+        // Web and API share ar7al.dev (or localhost), so Lax cookies are sent. Without a Domain
+        // attribute the cookie stays host-only on each stage's API hostname.
         sameSite: "lax",
         secure: true,
         httpOnly: true,

@@ -2,9 +2,8 @@ import { For, type Element, Show } from "solid-js";
 
 import Seo from "~/components/seo";
 
-// The public privacy notice. Keep it in step with PRIVACY.md (the long form) and bump
-// PRIVACY_POLICY_VERSION in packages/api/src/privacy.ts when a change needs new consent:
-// uploads are refused until the user accepts the current version.
+// Keep in step with PRIVACY.md. Bump PRIVACY_POLICY_VERSION (packages/api/src/privacy.ts)
+// when users must accept the notice again: uploads are refused until they do.
 const PRIVACY_VERSION = "2026-11-30.1";
 
 /** Privacy contact of the operator. Empty until the operator publishes one. */

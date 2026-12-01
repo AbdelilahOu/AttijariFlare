@@ -504,7 +504,6 @@ function Features() {
   );
 }
 
-/** A small, static picture of the balance check: made-up figures. */
 function BalanceCheckMockup() {
   const rows = [
     { label: "Opening balance", value: 2340000 },

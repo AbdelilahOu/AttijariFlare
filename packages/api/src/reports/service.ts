@@ -17,7 +17,6 @@ function sqlRange(range: MonthRange) {
   };
 }
 
-/** Money in, money out, net and statement closing balance per booking month. */
 export async function monthlyReport(db: Database, userId: string, range: MonthRange) {
   const { rows, balances } = await getMonthlyTotalsRaw(db, { userId, range: sqlRange(range) });
   return buildMonthlyTotals(rows, balances).filter(
@@ -27,7 +26,6 @@ export async function monthlyReport(db: Database, userId: string, range: MonthRa
 
 export type SpendByCategoryReport = Awaited<ReturnType<typeof spendByCategoryReport>>;
 
-/** Debit spend per category for the months `from` to `to` inclusive, with allocations applied. */
 export async function spendByCategoryReport(
   db: Database,
   userId: string,

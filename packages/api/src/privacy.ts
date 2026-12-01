@@ -13,11 +13,7 @@ import {
 import type { Bindings } from "./bindings";
 import { ServiceError } from "./errors";
 
-/**
- * Version of the privacy notice users accept before their first upload
- * (apps/web/src/routes/privacy.tsx, PRIVACY.md). Bump it when the notice changes in a way
- * users must accept again.
- */
+/** Bump when the notice changes in a way users must accept again. */
 export const PRIVACY_POLICY_VERSION = "2026-11-30.1";
 
 /** Vectorize accepts up to 1000 ids per delete; stay well below. */
@@ -28,15 +24,12 @@ export type DeletionDeps = {
   env: Pick<Bindings, "STATEMENTS" | "VECTORIZE">;
 };
 
-/** Raised by the deletion and consent services. */
 export class PrivacyError extends ServiceError<"NOT_FOUND" | "FORBIDDEN"> {}
 
-/** Every R2 object belonging to a statement lives under this prefix. */
 export function statementPrefix(statementId: string): string {
   return `statements/${statementId}/`;
 }
 
-/** Deletes every R2 object under `prefix`. Safe to call again: an empty prefix is a no-op. */
 export async function deleteR2Prefix(bucket: R2Bucket, prefix: string): Promise<number> {
   let deleted = 0;
   let cursor: string | undefined;
@@ -51,7 +44,6 @@ export async function deleteR2Prefix(bucket: R2Bucket, prefix: string): Promise<
   return deleted;
 }
 
-/** Deletes vectors by id in batches. Unknown ids are ignored by Vectorize. */
 export async function deleteVectors(index: Vectorize, ids: readonly string[]): Promise<void> {
   for (let start = 0; start < ids.length; start += VECTOR_IDS_PER_DELETE) {
     await index.deleteByIds(ids.slice(start, start + VECTOR_IDS_PER_DELETE));
@@ -63,15 +55,7 @@ export type StatementDeletion = {
   merchants: number;
 };
 
-/**
- * Deletes a statement and everything derived from it: every R2 object under its prefix
- * (original.pdf, extracted.md, extraction.json), its transactions and their allocations,
- * and the merchants (with their Vectorize vectors) that no other transaction references.
- *
- * Order: ownership check, R2, Vectorize, then one D1 batch. The D1 rows go last, so if any
- * step fails the statement is still listed and deleting it again finishes the job; every
- * step is a no-op when already done. Throws NOT_FOUND when the statement is not the user's.
- */
+// D1 rows go last, so after a failure the statement is still listed and deleting it again finishes.
 export async function deleteStatementData(
   deps: DeletionDeps & { userId: string },
   statementId: string,
@@ -100,15 +84,8 @@ export type UserPurge = {
   vectors: number;
 };
 
-/**
- * Deletes every piece of the user's data outside the auth tables: R2 objects of each
- * statement, the Vectorize vectors of each merchant, then (in one D1 batch) allocations,
- * transactions, statements, merchants and categories. Runs before better-auth deletes the
- * user, sessions and accounts (packages/auth `deleteUser.beforeDelete`).
- *
- * Resumable: the D1 rows that list what to delete in R2 and Vectorize are removed last,
- * so a failure part-way leaves them in place and the next attempt picks up the rest.
- */
+// Runs before better-auth deletes the user. The D1 rows that list R2 and Vectorize data go last,
+// so a retry picks up where a failure stopped.
 export async function purgeUserData(deps: DeletionDeps, userId: string): Promise<UserPurge> {
   const { db, env } = deps;
   const statementIds = await listUserStatementIds(db, { userId });
@@ -126,7 +103,6 @@ export type PrivacyStatus = {
   currentVersion: string;
   acceptedAt: Date | null;
   acceptedVersion: string | null;
-  /** True when the user accepted the current version. */
   accepted: boolean;
 };
 
@@ -145,7 +121,6 @@ export async function getPrivacyStatus(deps: {
   };
 }
 
-/** Records that the user accepted the current privacy notice, now. */
 export async function acceptPrivacy(deps: {
   db: Database;
   userId: string;
@@ -160,7 +135,6 @@ export async function acceptPrivacy(deps: {
   return getPrivacyStatus(deps);
 }
 
-/** Throws FORBIDDEN unless the user accepted the current privacy notice. */
 export async function assertPrivacyAccepted(deps: { db: Database; userId: string }) {
   const status = await getPrivacyStatus(deps);
   if (!status.accepted) {

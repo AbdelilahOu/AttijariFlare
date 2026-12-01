@@ -3,7 +3,6 @@ import { getTransactionForAllocation, listAllocations } from "@attijari-flare/db
 
 import { effectiveCategoryBreakdown, summarizeAllocations } from "./math";
 
-/** Allocations of one transaction with the allocated total and unallocated remainder. */
 export async function allocationState(db: Database, userId: string, transactionId: string) {
   const transaction = await getTransactionForAllocation(db, { userId, transactionId });
   if (!transaction) return undefined;

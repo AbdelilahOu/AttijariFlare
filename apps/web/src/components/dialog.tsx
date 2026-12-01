@@ -65,7 +65,6 @@ export function ConfirmDialog(props: {
   );
 }
 
-/** Bottom sheet on phones, centered panel from the sm breakpoint. */
 export function Sheet(props: {
   open: boolean;
   title: string;

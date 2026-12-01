@@ -3,10 +3,7 @@ import { Show } from "solid-js";
 
 import { canonicalUrl, isIndexableHost, OG_IMAGE, SITE_NAME } from "~/lib/seo";
 
-/**
- * Per-page head tags: title, description, canonical, robots, Open Graph and Twitter card.
- * `noindex` marks app-only pages; every non-production host is noindex regardless.
- */
+/** Every non-production host is noindex, whatever `noindex` says. */
 export default function Seo(props: {
   title: string;
   description?: string;

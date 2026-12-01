@@ -1,7 +1,6 @@
 import type { IconNode } from "lucide";
 
-// Renders a Lucide icon node as inline SVG. lucide-solid only supports Solid 1, so this
-// wraps the framework-free `lucide` package, which is tree-shaken per icon.
+// lucide-solid only supports Solid 1, so this wraps the framework-free `lucide` package.
 
 function toMarkup(node: IconNode): string {
   return node

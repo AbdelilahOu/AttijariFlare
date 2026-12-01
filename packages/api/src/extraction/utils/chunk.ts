@@ -1,21 +1,13 @@
-/** Minimum count of letters and digits for converted markdown to count as a text layer. */
 export const MIN_TEXT_CHARS = 40;
 
-/**
- * True when the markdown produced from a PDF carries real text. Scanned statements without
- * a text layer come back empty or as page headings and image placeholders only.
- */
+/** Scanned PDFs without a text layer come back empty or as headings and image placeholders. */
 export function hasUsableText(markdown: string): boolean {
   const withoutImages = markdown.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
   const meaningful = withoutImages.match(/[\p{L}\p{N}]/gu);
   return (meaningful?.length ?? 0) >= MIN_TEXT_CHARS;
 }
 
-/**
- * Splits statement markdown into chunks of at most `maxChars`, on line boundaries so a
- * transaction row is never cut in half. A single line longer than `maxChars` is split on
- * whitespace as a last resort. Chunks do not overlap, so rows are never duplicated.
- */
+/** Splits on line boundaries so a row is never cut; an overlong line is split on whitespace. */
 export function chunkMarkdown(markdown: string, maxChars: number): string[] {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
   const chunks: string[] = [];
@@ -61,7 +53,6 @@ function splitLongLine(line: string, maxChars: number): string[] {
   return pieces;
 }
 
-/** Splits one chunk in two halves on a line boundary (used when the model output overflows). */
 export function splitChunk(chunk: string): [string, string] | null {
   const lines = chunk.split("\n");
   if (lines.length < 2) {

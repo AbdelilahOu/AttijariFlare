@@ -3,7 +3,6 @@ import { z } from "zod";
 
 export const listTransactionsSchema = z
   .object({
-    /** Booking month, `YYYY-MM`. */
     month: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/)

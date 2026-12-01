@@ -13,10 +13,8 @@ import {
 import { user } from "./auth";
 import { categoryKinds, categorySources, statementStatuses, transactionTypes } from "./enums";
 
-// Conventions:
-// - Money is a signed integer amount of centimes (MAD). Debits are negative, credits positive.
-// - Calendar dates (booking, value, statement period) are ISO `YYYY-MM-DD` text.
-// - Every table carries `user_id` so all queries can be scoped to the signed-in user.
+// Money is signed integer centimes (debits negative), dates are ISO `YYYY-MM-DD` text,
+// and every table carries `user_id`.
 
 const id = () =>
   text("id")
@@ -133,9 +131,7 @@ export const transactions = sqliteTable(
   ],
 );
 
-// Splits a transaction (typically a cash withdrawal) across categories.
-// `amount` is positive centimes; the sum per transaction must not exceed |transactions.amount|
-// (enforced by the application). Allocations override the parent category in reports.
+// `amount` is positive centimes; their sum must not exceed |transactions.amount| (app-enforced).
 export const transactionAllocations = sqliteTable(
   "transaction_allocations",
   {

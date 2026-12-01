@@ -5,7 +5,6 @@ import type { Bindings } from "../bindings";
 import { ServiceError } from "../errors";
 import { isExtractionStale } from "./utils/stale";
 
-/** Raised by `reextractStatement`. */
 export class ReextractError extends ServiceError<"NOT_FOUND" | "CONFLICT"> {}
 
 export type ReextractDeps = {
@@ -14,12 +13,8 @@ export type ReextractDeps = {
   userId: string;
 };
 
-/**
- * Queues a statement for extraction again (for example after a failure or a review).
- * Existing transactions are kept where the new run finds the same rows, so categories
- * and allocations on them survive. A statement still `extracting` is refused unless it
- * has been stuck for STALE_EXTRACTION_MS.
- */
+// Rows the new run finds again are kept, so their categories and allocations survive.
+// A statement still `extracting` is refused unless it is stale.
 export async function reextractStatement(deps: ReextractDeps, statementId: string) {
   const statement = await getStatementForReextract(deps.db, {
     userId: deps.userId,

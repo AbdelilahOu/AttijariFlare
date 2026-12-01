@@ -7,14 +7,12 @@ export function isMonth(value: string): boolean {
   return MONTH_PATTERN.test(value);
 }
 
-/** The `YYYY-MM` month of an ISO date, or null when the date is missing or malformed. */
 export function monthOf(date: string | null | undefined): string | null {
   if (!date) return null;
   const month = date.slice(0, 7);
   return isMonth(month) ? month : null;
 }
 
-/** Adds `count` months (may be negative) to a `YYYY-MM` month. */
 export function addMonths(month: string, count: number): string {
   const [year, mon] = month.split("-").map(Number) as [number, number];
   const index = year * 12 + (mon - 1) + count;
@@ -23,7 +21,6 @@ export function addMonths(month: string, count: number): string {
   return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}`;
 }
 
-/** Every month from `from` to `to` inclusive, ascending. Empty when `from` is after `to`. */
 export function listMonths(from: string, to: string): string[] {
   const months: string[] = [];
   for (let month = from; month <= to; month = addMonths(month, 1)) {

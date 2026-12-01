@@ -8,7 +8,6 @@ import type { CloudflareEnv } from "../../cloudflare-env";
 // First delivery plus the consumer's maxRetries (3). After the last one the message goes to the DLQ.
 const MAX_ATTEMPTS = 4;
 
-/** Consumer for `txn-enrich`: links one statement's transactions to merchants and categorizes them. */
 export async function txnEnrichQueue(
   batch: MessageBatch<TxnEnrichMessage>,
   env: CloudflareEnv,

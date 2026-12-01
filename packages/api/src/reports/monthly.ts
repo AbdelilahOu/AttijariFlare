@@ -2,7 +2,6 @@ import { listMonths, monthOf } from "./months";
 
 // Monthly totals. Amounts are signed integer centimes: moneyIn >= 0, moneyOut <= 0.
 
-/** One row of the SQL aggregation of transactions grouped by booking month. */
 export type MonthAggregateRow = {
   month: string;
   moneyIn: number;
@@ -22,15 +21,10 @@ export type MonthlyTotals = {
   moneyOut: number;
   net: number;
   transactionCount: number;
-  /** Closing balance of the statement whose period ends in this month, if any. */
   closingBalance: number | null;
 };
 
-/**
- * Closing balance per month, taken from the statement whose period ends in that month
- * (period start when the end is unknown). When several statements end in one month,
- * the one ending last wins.
- */
+/** When several statements end in one month, the one ending last wins. */
 export function closingBalancesByMonth(
   statements: readonly StatementBalance[],
 ): Map<string, number> {
@@ -48,11 +42,7 @@ export function closingBalancesByMonth(
   return new Map([...best].map(([month, { balance }]) => [month, balance]));
 }
 
-/**
- * Merges the per-month SQL aggregates with statement closing balances into one
- * ascending series. Months between the first and last month with data are filled
- * with zero totals so the series has no gaps.
- */
+/** Months between the first and last with data are filled with zeros so the series has no gaps. */
 export function buildMonthlyTotals(
   rows: readonly MonthAggregateRow[],
   statements: readonly StatementBalance[],

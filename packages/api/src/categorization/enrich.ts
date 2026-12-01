@@ -33,7 +33,6 @@ export class PermanentEnrichError extends Error {
   }
 }
 
-/** Longest merchant name stored. */
 const MAX_MERCHANT_NAME = 120;
 /** D1 allows 100 bound parameters per statement. */
 const NAMES_PER_SELECT = 90;
@@ -61,7 +60,6 @@ export type EnrichResult = {
   llmCalls: number;
   /** Rows categorized in this run, by how. "merchant" rows are stored with source vector. */
   categorized: { merchant: number; vector: number; llm: number };
-  /** Rows left untouched because they already had a category (user or earlier run). */
   alreadyCategorized: number;
   uncategorized: number;
   neuronsEstimate: number;
@@ -96,16 +94,11 @@ async function runBatch(db: Database, queries: BatchItem<"sqlite">[]): Promise<v
   await db.batch([first, ...rest]);
 }
 
-/** Text embedded for a merchant. */
 export function merchantEmbeddingText(name: string): string {
   return name;
 }
 
-/**
- * Writes a merchant's vector with its current default category in the metadata. Vectorize
- * cannot update metadata alone, so the stored values are read back and upserted; the name is
- * embedded only when the merchant has no vector yet. Returns true when it embedded.
- */
+/** Vectorize cannot update metadata alone, so the stored values are read back and upserted. */
 export async function syncMerchantVector(
   deps: { db: Database; env: Pick<Bindings, "AI" | "VECTORIZE">; embed?: Embed },
   merchant: MerchantRow,
@@ -128,15 +121,8 @@ export async function syncMerchantVector(
   return embedded;
 }
 
-/**
- * Categorizes the transactions of one statement:
- * 1. maps each description to a merchant and upserts `merchants`,
- * 2. embeds merchants seen for the first time and stores them in Vectorize,
- * 3. for rows without a category: merchant default category, else kNN over the user's
- *    confirmed merchants, else one batched LLM call against the user's categories.
- * Rows with category_source = user, and rows that already have a category, are never
- * changed. Safe to run again: merchants and vectors are upserts and only empty rows are filled.
- */
+// Fills only rows without a category: merchant default, else kNN, else one batched LLM call.
+// Safe to rerun: merchants and vectors are upserts.
 export async function enrichStatement(
   deps: EnrichDeps,
   statementId: string,
@@ -181,7 +167,6 @@ export async function enrichStatement(
   };
   if (rows.length === 0) return result;
 
-  // 1. Merchants.
   const nameByRow = new Map<string, string>();
   for (const row of rows) {
     const name =
@@ -222,7 +207,6 @@ export async function enrichStatement(
   const merchantById = new Map(merchantRows.map((merchant) => [merchant.id, merchant]));
   result.merchants = merchantRows.length;
 
-  // Link rows to their merchant.
   const merchantIdByRow = new Map<string, string>();
   const relink = new Map<string, string[]>();
   for (const row of rows) {
@@ -246,7 +230,6 @@ export async function enrichStatement(
     ),
   );
 
-  // 2. Category decisions per merchant, for rows that have no category yet.
   const userCategories: ClassifyCategory[] = await db
     .select({ id: categories.id, name: categories.name, kind: categories.kind })
     .from(categories)
@@ -287,7 +270,6 @@ export async function enrichStatement(
       : [{ n: 0 }];
   const knnMerchants = (confirmed?.n ?? 0) > 0 ? undecided.slice(0, MAX_KNN_QUERIES) : [];
 
-  // 3. Embeddings: new merchants are stored, kNN candidates are queried.
   const newMerchants = merchantRows.filter((merchant) => merchant.vectorId === null);
   result.newMerchants = newMerchants.length;
   const toEmbed = [...new Map([...newMerchants, ...knnMerchants].map((m) => [m.id, m])).values()];
@@ -374,7 +356,6 @@ export async function enrichStatement(
     );
   await applyDecisions([...decisions.keys()]);
 
-  // 4. One batched LLM call for the merchants still undecided.
   undecided = [...pendingMerchants.values()].filter((merchant) => !decisions.has(merchant.id));
   if (undecided.length > 0 && userCategories.length > 0) {
     const runModel = deps.runModel ?? createClassifyRunner(env.AI);

@@ -2,10 +2,6 @@ import { createSignal, For, onSettled, Show } from "solid-js";
 
 import { formatMad, formatMonth } from "~/lib/format";
 
-// Plain SVG / CSS charts for the dashboard, colored from the theme tokens. Every chart has a
-// text alternative: the monthly chart's bars are labelled buttons, and the category bars are
-// a list whose rows read as "label, amount, share".
-
 export { formatMad, formatMonth };
 
 export type MonthPoint = { month: string; moneyIn: number; moneyOut: number; net: number };
@@ -18,7 +14,6 @@ const CHART_HEIGHT = 168;
 const LABEL_HEIGHT = 24;
 const TOP_PAD = 8;
 
-/** Compact axis label: 12 500 MAD -> "12.5k". */
 function compact(centimes: number): string {
   const mad = Math.abs(centimes) / 100;
   if (mad >= 1_000_000) return `${(mad / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
@@ -215,7 +210,7 @@ export type BarItem = {
   note?: string;
 };
 
-/** Horizontal bars as a list; each row reads as "label, amount, share" for screen readers. */
+/** Rows read as "label, amount, share" for screen readers. */
 export function CategoryBars(props: { items: readonly BarItem[]; total: number }) {
   const max = () => Math.max(1, ...props.items.map((item) => item.amount));
   const share = (amount: number) =>

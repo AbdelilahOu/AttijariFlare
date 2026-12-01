@@ -1,9 +1,5 @@
-/**
- * Converts a MAD amount to signed integer centimes.
- * Numbers are taken as decimal MAD. Strings may use French formatting: spaces or dots as
- * thousands separators, a comma as decimal separator, a trailing "MAD"/"DH", a leading
- * minus or trailing minus. Returns null when the value is not an amount.
- */
+// Strings may use French formatting: space or dot thousands, comma decimals, MAD/DH, minus on
+// either side.
 export function parseAmountToCentimes(value: number | string): number | null {
   if (typeof value === "number") {
     return Number.isFinite(value) ? Math.round(value * 100) : null;
@@ -45,7 +41,6 @@ export function parseAmountToCentimes(value: number | string): number | null {
   return negative ? -centimes : centimes;
 }
 
-/** Formats centimes as a plain MAD decimal (for logs and review details). */
 export function formatCentimes(centimes: number): string {
   const sign = centimes < 0 ? "-" : "";
   const abs = Math.abs(centimes);

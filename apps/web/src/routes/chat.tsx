@@ -34,7 +34,6 @@ function ChatPage() {
 
   const busy = () => chat().status === "submitted" || chat().status === "streaming";
 
-  // Nothing is stored on the server, so a new chat only drops the messages on this page.
   const newChat = () => {
     chat().close();
     setChat(new Chat());

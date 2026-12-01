@@ -1,10 +1,6 @@
 import type { ExtractedTransaction } from "../schema";
 
-/**
- * Normalizes a transaction label for comparison: Unicode compatibility form, Latin accents
- * and Arabic diacritics removed, lower case, punctuation collapsed to single spaces.
- * Arabic and Latin letters and digits are kept, so French and Arabic labels both survive.
- */
+/** Arabic and Latin letters are both kept, so French and Arabic labels survive. */
 export function normalizeDescription(description: string): string {
   return description
     .normalize("NFKD")
@@ -20,15 +16,8 @@ async function sha256Hex(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/**
- * Computes one fingerprint per row, in order.
- *
- * The key is user + booking date + amount + normalized description + balance after, so
- * re-running a statement and overlapping statements yield the same fingerprints. Two
- * genuinely identical rows in one statement (for example two equal ATM withdrawals on the
- * same day, without a printed balance) would share that key, so an occurrence counter (the
- * nth identical row within the statement) is appended to keep both.
- */
+// Key: user, date, amount, description and balance. An occurrence counter keeps identical rows
+// in one statement apart (two equal ATM withdrawals on one day).
 export async function fingerprintTransactions(
   userId: string,
   rows: Pick<ExtractedTransaction, "booking_date" | "amount" | "description" | "balance_after">[],

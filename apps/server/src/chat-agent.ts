@@ -9,11 +9,7 @@ export const CHAT_USER_HEADER = "x-chat-user-id";
 
 type Attachment = { userId: string };
 
-/**
- * One object per user, created in the EU jurisdiction. It holds the user's chat WebSockets and
- * runs the agent next to the EU D1 database. It writes nothing to storage: the conversation
- * lives in the browser and arrives with each question.
- */
+/** One per user, in the EU jurisdiction. It stores nothing: the browser sends the conversation. */
 export class ChatAgent extends DurableObject<CloudflareEnv> {
   // Rebuilt from the socket attachment after the object hibernates.
   #connections = new Map<WebSocket, ReturnType<typeof createChatConnection>>();

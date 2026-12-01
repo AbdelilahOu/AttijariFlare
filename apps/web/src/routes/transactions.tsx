@@ -97,7 +97,6 @@ function TransactionList() {
     }),
   );
 
-  // Any filter change goes back to the first page.
   const filter =
     <T,>(set: (value: T) => void) =>
     (value: T) => {

@@ -7,15 +7,12 @@ import { MIN_LLM_CONFIDENCE } from "../utils/decide";
 /** Merchants per LLM call. A statement rarely has more; larger ones take a second call. */
 export const MAX_ITEMS_PER_CALL = 60;
 
-/** Description characters sent per merchant as an example. */
 const EXAMPLE_CHARS = 80;
 
 export type ClassifyCategory = { id: string; name: string; kind: CategoryKind };
 
-/** One distinct merchant of the statement to classify. */
 export type ClassifyItem = {
   merchant: string;
-  /** One description of the merchant, as printed on the statement. */
   example: string;
   type: TransactionType;
   direction: "debit" | "credit";
@@ -73,7 +70,6 @@ export const classifyResponseSchema = z.object({
   ),
 });
 
-/** JSON schema for Workers AI JSON mode. */
 export const classifyResponseJsonSchema = {
   type: "object",
   properties: {
@@ -104,11 +100,8 @@ function categoryKey(name: string): string {
 
 export type LlmDecision = { index: number; categoryId: string; confidence: number };
 
-/**
- * Maps the model's answer to category ids. Names are matched case and accent insensitively;
- * unknown names, out of range indexes, duplicates (first wins) and answers below
- * MIN_LLM_CONFIDENCE are dropped. Confidence is clamped to [0, 1].
- */
+// Names match case- and accent-insensitively; unknown, duplicate and low-confidence answers are
+// dropped.
 export function mapClassification(
   data: unknown,
   input: { categories: readonly ClassifyCategory[]; itemCount: number },
@@ -135,7 +128,6 @@ export function mapClassification(
   return decisions;
 }
 
-/** Parses a model response that may be a JSON string wrapped in prose or a fence. */
 export function parseJsonResponse(data: unknown): unknown {
   if (typeof data !== "string") return data;
   const start = data.indexOf("{");

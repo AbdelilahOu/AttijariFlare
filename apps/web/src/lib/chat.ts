@@ -4,9 +4,8 @@ import { createSignal } from "solid-js";
 
 import { ENV } from "~/env.public";
 
-// AbstractChat reads its state right after writing it, so the state lives in plain fields
-// and a version signal tells Solid when to re-read. It mutates the streaming message in place,
-// so messages are cloned on write to give Solid a new reference.
+// AbstractChat reads state right after writing it and mutates the streaming message in place,
+// so state lives in plain fields, a version signal wakes Solid, and writes clone messages.
 class SolidChatState implements ChatState<ChatUIMessage> {
   #version = createSignal(0);
   #messages: ChatUIMessage[];
@@ -60,14 +59,8 @@ class SolidChatState implements ChatState<ChatUIMessage> {
   snapshot = <T>(thing: T): T => structuredClone(thing);
 }
 
-/** Earlier messages sent with each question; the server keeps the text of the last 10. */
 const HISTORY_SENT = 10;
 
-/**
- * The conversation lives only here, in the page: nothing is stored on the server. Each
- * question goes over one WebSocket to the user's chat Durable Object with the text of the
- * earlier messages, and a reload starts a new chat.
- */
 export class Chat extends AbstractChat<ChatUIMessage> {
   #transport: WebSocketChatTransport<ChatUIMessage>;
 
@@ -79,7 +72,6 @@ export class Chat extends AbstractChat<ChatUIMessage> {
           ...message,
           parts: message.parts.filter((part) => part.type === "text"),
         })),
-        // Nothing else the server reads.
         body: {},
         headers: {},
       }),
@@ -88,7 +80,6 @@ export class Chat extends AbstractChat<ChatUIMessage> {
     this.#transport = transport;
   }
 
-  /** Closes the WebSocket; a later question opens a new one. */
   close() {
     this.#transport.close();
   }

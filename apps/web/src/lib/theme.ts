@@ -1,8 +1,6 @@
 import { createSignal } from "solid-js";
 
-// Theme preference: "system" follows prefers-color-scheme; "light" and "dark" pin it.
-// The choice is stored in localStorage and applied as data-theme on <html>. THEME_SCRIPT
-// runs before first paint (see Document.tsx) so a pinned theme never flashes.
+// THEME_SCRIPT runs before first paint (see Document.tsx) so a pinned theme never flashes.
 
 export type ThemeChoice = "system" | "light" | "dark";
 

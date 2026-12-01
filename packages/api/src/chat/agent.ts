@@ -19,9 +19,8 @@ import {
   spendByCategoryReport,
 } from "../reports";
 
-// Every tool closes over the signed-in user's id: none takes a user id argument, so nothing
-// the model reads or writes can reach another user's rows. Amounts are computed in SQL and
-// sent to the model already formatted, so it never does arithmetic on money.
+// Tools close over the user id and take none as input, so the model cannot reach other users.
+// Amounts arrive computed and formatted, so the model never does arithmetic on money.
 
 export const CHAT_MODEL = "@cf/openai/gpt-oss-120b";
 

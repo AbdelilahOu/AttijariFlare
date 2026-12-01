@@ -2,12 +2,9 @@ import { ORPCError } from "@orpc/server";
 
 import { ServiceError } from "./errors";
 
-// Log hygiene: logs may hold ids, counts, timings and error kinds, never statement text,
-// descriptions, amounts, names, emails, prompts or model answers. Error messages from
-// libraries can embed any of those (a Drizzle query error lists the bound parameters, a
-// JSON.parse error quotes the input), so they pass through `safeErrorSummary` first.
+// Logs hold ids, counts and error kinds only. Library errors can quote user data,
+// so they go through `safeErrorSummary` first.
 
-/** Longest error message kept in a log line or in `statements.error`. */
 const MAX_MESSAGE = 200;
 
 /** Error classes whose messages are written by this codebase and hold no user data. */
@@ -23,11 +20,7 @@ export type SafeError = {
   message: string;
 };
 
-/**
- * Removes the parts of a library error message that can carry user data:
- * everything from "params:" on (Drizzle lists bound values there), and any quoted text
- * (V8 quotes the input in JSON and type errors).
- */
+/** Drizzle lists bound values after "params:", and V8 quotes the input in JSON and type errors. */
 export function redactMessage(message: string): string {
   return message
     .replace(/\bparams:[\s\S]*$/i, "params: [redacted]")
@@ -37,7 +30,6 @@ export function redactMessage(message: string): string {
     .slice(0, MAX_MESSAGE);
 }
 
-/** A summary of `error` that is safe to log: its kind, its code and a redacted message. */
 export function safeErrorSummary(error: unknown): SafeError {
   if (error instanceof ORPCError) {
     // Messages of ORPCErrors thrown here are ours; validation failures say only that.

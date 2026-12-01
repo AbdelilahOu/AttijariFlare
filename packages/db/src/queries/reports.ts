@@ -19,7 +19,6 @@ function bookingDateIn(range: { start?: string; end?: string }) {
   );
 }
 
-/** Money in, money out and transaction count per booking month, plus statement closing balances. */
 export async function getMonthlyTotalsRaw(
   db: Database,
   params: { userId: string; range: { start?: string; end?: string } },
@@ -54,7 +53,6 @@ export async function getMonthlyTotalsRaw(
   return { rows, balances };
 }
 
-/** Debit spend for `spendByCategory`: unsplit totals, split rows (joined to allocations), and categories. */
 export async function getSpendByCategoryRaw(
   db: Database,
   params: { userId: string; range: { start?: string; end?: string } },
@@ -104,7 +102,6 @@ export async function getSpendByCategoryRaw(
   return { unsplit, splitRows, categoryRows };
 }
 
-/** Every statement with its period, status, balances and transaction count. */
 export async function listReportStatements(db: Database, params: { userId: string }) {
   return db
     .select({
@@ -127,8 +124,6 @@ export async function listReportStatements(db: Database, params: { userId: strin
     );
 }
 
-/** Raw rows for the needs-review dashboard section: failed/unreconciled statements, low-confidence
- * or uncategorized transactions, and unallocated cash withdrawals. */
 export async function getNeedsReviewRaw(
   db: Database,
   params: { userId: string; lowConfidenceThreshold: number; limit: number },

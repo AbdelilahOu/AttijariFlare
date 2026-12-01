@@ -26,11 +26,7 @@ export const defaultCategories: readonly DefaultCategory[] = [
   { name: "Other", kind: "expense", color: "#6b7280" },
 ];
 
-/**
- * Inserts the default categories for a user. Safe to call on every sign-in:
- * rows that already exist (matched on the unique (user_id, name) index) are left untouched,
- * so user edits to colors or kinds are preserved.
- */
+/** Safe on every sign-in: existing rows are left untouched, so user edits are preserved. */
 export async function seedDefaultCategories(db: Database, userId: string): Promise<void> {
   await db
     .insert(categories)

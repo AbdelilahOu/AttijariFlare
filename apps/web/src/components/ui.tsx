@@ -37,8 +37,6 @@ export function Money(props: {
   );
 }
 
-/* Statement status */
-
 export type StatementStatus = "uploaded" | "extracting" | "parsed" | "needs_review" | "failed";
 
 const statusMeta: Record<StatementStatus, { label: string; icon: IconNode; class: string }> = {
@@ -73,8 +71,6 @@ export function StatusBadge(props: { status: StatementStatus }) {
     </span>
   );
 }
-
-/* Page structure */
 
 export function PageHeader(props: { title: string; description?: string; actions?: Element }) {
   return (
@@ -165,8 +161,6 @@ export function FieldError(props: { message: string | undefined }) {
   );
 }
 
-/* Loading */
-
 export function Spinner(props: { class?: string; label?: string }) {
   return (
     <Icon
@@ -177,7 +171,6 @@ export function Spinner(props: { class?: string; label?: string }) {
   );
 }
 
-/** Placeholder rows while a list loads. */
 export function SkeletonRows(props: { rows?: number; class?: string }) {
   return (
     <div role="status" class={`space-y-2 ${props.class ?? ""}`}>
@@ -203,7 +196,6 @@ export function PageLoader() {
   );
 }
 
-/** Short-lived confirmation shown after a save. */
 export function SavedStamp(props: { label?: string }) {
   return (
     <span
@@ -216,9 +208,6 @@ export function SavedStamp(props: { label?: string }) {
   );
 }
 
-/* Session gate */
-
-/** Renders children for a signed-in owner and sends everyone else to /login. */
 export function RequireSession(props: { children: Element }) {
   const navigate = useNavigate();
   const session = useSession();

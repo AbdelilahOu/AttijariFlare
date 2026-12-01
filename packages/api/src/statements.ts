@@ -37,7 +37,6 @@ type StatementErrorCode =
   | "CONFLICT"
   | "NOT_FOUND";
 
-/** Error raised by the statement service; `code` maps onto an HTTP status. */
 export class StatementError extends ServiceError<StatementErrorCode> {
   constructor(
     code: StatementErrorCode,
@@ -80,12 +79,7 @@ function sanitizeFileName(name: string): string {
   return cleaned || "statement.pdf";
 }
 
-/**
- * Validates and stores an uploaded statement PDF:
- * R2 `statements/{id}/original.pdf` -> D1 row (status `uploaded`) -> `statement-ingest` message.
- * Rejects users who have not accepted the privacy notice, non-PDFs, files over
- * MAX_STATEMENT_BYTES and duplicates (same sha256 for the user).
- */
+// Rejects users without privacy consent, non-PDFs, files over MAX_STATEMENT_BYTES and duplicates.
 export async function createStatement(deps: StatementDeps, file: File): Promise<Statement> {
   try {
     await assertPrivacyAccepted(deps);
@@ -168,7 +162,6 @@ export async function createStatement(deps: StatementDeps, file: File): Promise<
 
 export type StatementSummary = Awaited<ReturnType<typeof listStatements>>[number];
 
-/** All statements of the user, newest period first (unparsed uploads first). */
 export async function listStatements(deps: Pick<StatementDeps, "db" | "userId">) {
   return listStatementsQuery(deps.db, { userId: deps.userId });
 }
@@ -179,7 +172,6 @@ export async function getStatement(deps: Pick<StatementDeps, "db" | "userId">, i
   return row;
 }
 
-/** Returns the original PDF object if the statement belongs to the user. */
 export async function getStatementPdf(deps: StatementDeps, id: string) {
   const row = await getStatementFile(deps.db, { userId: deps.userId, id });
   if (!row) throw new StatementError("NOT_FOUND", "Statement not found.");
@@ -189,11 +181,7 @@ export async function getStatementPdf(deps: StatementDeps, id: string) {
   return { object, fileName: row.fileName };
 }
 
-/**
- * Deletes the statement with every R2 object under its prefix, its transactions and
- * allocations, and the merchants and vectors nothing else references (see
- * `deleteStatementData`). A retry after a partial failure finishes the deletion.
- */
+/** A retry after a partial failure finishes the deletion (see `deleteStatementData`). */
 export async function deleteStatement(deps: StatementDeps, id: string): Promise<void> {
   try {
     await deleteStatementData(deps, id);

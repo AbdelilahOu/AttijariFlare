@@ -66,7 +66,6 @@ export default function AllocationEditor(props: { transactionId: string; onSaved
 
 function AllocationForm(props: {
   transactionId: string;
-  /** Signed centimes; debits are negative. */
   amount: number;
   saved: readonly SavedAllocation[];
   categories: readonly Category[];

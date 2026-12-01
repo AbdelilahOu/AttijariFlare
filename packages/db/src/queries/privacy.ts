@@ -11,10 +11,8 @@ import {
   user,
 } from "../schema/index";
 
-// Deletion and consent queries. Deletes run in dependency order (allocations, transactions,
-// statements, merchants, categories) instead of relying on ON DELETE CASCADE, so they work
-// the same whether or not the connection enforces foreign keys, and so the RESTRICT on
-// transaction_allocations.category_id never fires mid-way.
+// Deletes run in dependency order instead of ON DELETE CASCADE, so they work with or without
+// foreign keys and the RESTRICT on transaction_allocations.category_id never fires.
 
 /** D1 allows 100 bound parameters per statement. */
 const IDS_PER_STATEMENT = 90;
@@ -34,11 +32,7 @@ async function runBatch(db: Database, queries: BatchItem<"sqlite">[]): Promise<v
   await db.batch([first, ...rest]);
 }
 
-/**
- * Merchants of the user that no transaction outside `statementId` references: they are
- * left without data once the statement is deleted. Merchants are only ever created from
- * transactions, so a merchant without transactions holds nothing worth keeping.
- */
+/** Merchants only come from transactions, so one with none left holds nothing worth keeping. */
 export async function listMerchantsOrphanedByStatement(
   db: Database,
   params: { userId: string; statementId: string },
@@ -64,13 +58,8 @@ export async function listMerchantsOrphanedByStatement(
     );
 }
 
-/**
- * Deletes one statement's rows in a single batch: its allocations, its transactions, the
- * statement, then the given merchants if no transaction references them any more. Merchants
- * that gained a transaction in the meantime are kept but lose their vector id, since the
- * caller has already deleted their vectors. Returns false when the statement is not the
- * user's (or is already gone).
- */
+// Merchants that gained a transaction meanwhile are kept but lose their (already deleted) vector
+// id.
 export async function deleteStatementRows(
   db: Database,
   params: { userId: string; statementId: string; orphanMerchantIds: readonly string[] },
@@ -125,7 +114,6 @@ export async function deleteStatementRows(
   return true;
 }
 
-/** Ids of every statement of the user (their R2 prefixes are `statements/{id}/`). */
 export async function listUserStatementIds(db: Database, params: { userId: string }) {
   const rows = await db
     .select({ id: statements.id })
@@ -134,11 +122,7 @@ export async function listUserStatementIds(db: Database, params: { userId: strin
   return rows.map((row) => row.id);
 }
 
-/**
- * Ids of every merchant of the user. A merchant's vector id is its own id, and a vector can
- * exist before `vector_id` is set (the enrich step writes the vector first), so every
- * merchant id is a candidate vector to delete.
- */
+/** A vector can exist before `vector_id` is set, so every merchant id is a candidate to delete. */
 export async function listUserMerchantIds(db: Database, params: { userId: string }) {
   const rows = await db
     .select({ id: merchants.id })
@@ -147,7 +131,6 @@ export async function listUserMerchantIds(db: Database, params: { userId: string
   return rows.map((row) => row.id);
 }
 
-/** Deletes every finance row of the user in one batch. The auth rows are left to better-auth. */
 export async function deleteUserFinanceRows(db: Database, params: { userId: string }) {
   const { userId } = params;
   await runBatch(db, [
@@ -161,7 +144,6 @@ export async function deleteUserFinanceRows(db: Database, params: { userId: stri
   ]);
 }
 
-/** When the user accepted the privacy notice, or null. */
 export async function getPrivacyAcceptance(db: Database, params: { userId: string }) {
   const [row] = await db
     .select({
@@ -174,7 +156,6 @@ export async function getPrivacyAcceptance(db: Database, params: { userId: strin
   return row ?? null;
 }
 
-/** Records that the user accepted the given version of the privacy notice, at `at`. */
 export async function recordPrivacyAcceptance(
   db: Database,
   params: { userId: string; version: string; at: Date },

@@ -7,7 +7,6 @@ import { protectedProcedure } from "../index";
 import { listTransactionsSchema, setTransactionCategorySchema } from "../schemas/transactions";
 
 export const transactionsRouter = {
-  /** Filtered, paginated transactions, newest first, with category, merchant and split info. */
   list: protectedProcedure.input(listTransactionsSchema).handler(async ({ context, input }) => {
     const { rows, total } = await listTransactions(context.db, {
       userId: context.session.user.id,
@@ -29,18 +28,10 @@ export const transactionsRouter = {
     };
   }),
 
-  /** Booking months that have transactions, newest first (`YYYY-MM`). */
   months: protectedProcedure.handler(({ context }) =>
     listTransactionMonths(context.db, { userId: context.session.user.id }),
   ),
 
-  /**
-   * User correction: sets the row's category with source `user`, makes it the merchant's
-   * default (so the next occurrence of the merchant gets it) and marks the merchant's vector
-   * as confirmed for kNN. With `applyToMerchant`, the merchant's other rows that the user
-   * did not set themselves take the category too. Returns how many such rows still differ,
-   * so the UI can offer to apply it.
-   */
   setCategory: protectedProcedure
     .input(setTransactionCategorySchema)
     .handler(async ({ context, input }) => {

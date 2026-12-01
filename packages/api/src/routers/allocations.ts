@@ -32,7 +32,6 @@ export const allocationsRouter = {
       requireAllocationState(context.db, context.session.user.id, input.transactionId),
     ),
 
-  /** Replaces every allocation of one debit transaction atomically. An empty list clears them. */
   set: protectedProcedure.input(setAllocationsSchema).handler(async ({ context, input }) => {
     const { db } = context;
     const userId = context.session.user.id;
@@ -60,7 +59,6 @@ export const allocationsRouter = {
     return requireAllocationState(db, userId, transaction.id);
   }),
 
-  /** Deletes one allocation; its amount returns to the unallocated remainder. */
   delete: protectedProcedure.input(deleteAllocationSchema).handler(async ({ context, input }) => {
     const userId = context.session.user.id;
     const deleted = await deleteAllocation(context.db, { userId, id: input.id });
@@ -68,10 +66,6 @@ export const allocationsRouter = {
     return requireAllocationState(context.db, userId, deleted.transactionId);
   }),
 
-  /**
-   * The user's debit transactions for the allocation page: cash withdrawals first,
-   * then newest first, each with its allocated total.
-   */
   debits: protectedProcedure.input(listDebitsSchema).handler(async ({ context, input }) => {
     const rows = await listDebitTransactions(context.db, {
       userId: context.session.user.id,
@@ -86,7 +80,6 @@ export const allocationsRouter = {
     }));
   }),
 
-  /** Categories the user can allocate to. */
   categories: protectedProcedure.handler(({ context }) =>
     listAllocatableCategories(context.db, { userId: context.session.user.id }),
   ),

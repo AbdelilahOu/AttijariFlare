@@ -25,7 +25,6 @@ export function SignupPauseBanner() {
   );
 }
 
-/** Shown on the sign-up page in place of the form. */
 export function SignupPausedPanel(props: { onSwitchToSignIn: () => void }) {
   return (
     <div class="w-full">

@@ -25,7 +25,6 @@ import {
   transactions,
 } from "../schema/index";
 
-/** Category filter value for rows without a category. */
 export const UNCATEGORIZED = "none";
 
 function likePattern(text: string): string {
@@ -38,19 +37,16 @@ export type ListTransactionsParams = {
   categoryId?: string;
   statementId?: string;
   type?: TransactionType;
-  /** Inclusive booking date bounds, `YYYY-MM-DD`. */
   from?: string;
   to?: string;
   direction?: "debit" | "credit";
   /** "amount" puts the largest absolute amounts first. Defaults to newest first. */
   sort?: "date" | "amount";
-  /** Both the raw and normalized forms of the search text. */
   search?: { raw: string; normalized: string };
   page: number;
   pageSize: number;
 };
 
-/** Filtered, paginated transactions, newest first, with category, merchant and split info. */
 export async function listTransactions(db: Database, params: ListTransactionsParams) {
   const filters: (SQL | undefined)[] = [eq(transactions.userId, params.userId)];
   if (params.month) {
@@ -124,7 +120,6 @@ export async function listTransactions(db: Database, params: ListTransactionsPar
   return { rows, total: total?.n ?? 0 };
 }
 
-/** Booking months that have transactions, newest first (`YYYY-MM`). */
 export async function listTransactionMonths(db: Database, params: { userId: string }) {
   const month = sql<string>`substr(${transactions.bookingDate}, 1, 7)`;
   const rows = await db
@@ -164,7 +159,6 @@ export function notUserSetFilter() {
   return or(isNull(transactions.categorySource), ne(transactions.categorySource, "user"));
 }
 
-/** Sets a transaction's category with source `user` (no merchant involved). */
 export async function setTransactionCategoryByUser(
   db: Database,
   params: { userId: string; transactionId: string; categoryId: string },
@@ -181,15 +175,9 @@ export type CorrectionBatch = {
   categoryId: string;
   merchantId: string;
   applyToMerchant: boolean;
-  /** Confidence stored on rows that take the category via `applyToMerchant`. */
   merchantDefaultConfidence: number;
 };
 
-/**
- * Applies a user category correction in one D1 batch: sets the row's category (source
- * `user`), makes it the merchant's default, and (when `applyToMerchant`) applies it to the
- * merchant's other rows the categorizer may still change.
- */
 export async function applyCategoryCorrection(db: Database, params: CorrectionBatch) {
   const otherRows = and(
     eq(transactions.userId, params.userId),

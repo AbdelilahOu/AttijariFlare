@@ -81,7 +81,6 @@ export default Alchemy.Stack(
         TXN_ENRICH_QUEUE_NAME: txnEnrich.pipe(Effect.map((queue) => queue.queueName)),
         VECTORIZE: merchants,
         AI: Cloudflare.Workers.AI(),
-        // Plain class exported by apps/server; objects are created in the EU jurisdiction.
         CHAT: Cloudflare.DurableObject("ChatAgent"),
         CORS_ORIGIN: Config.succeed(`https://${webHost}`),
         BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),

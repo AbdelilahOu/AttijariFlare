@@ -6,10 +6,6 @@ import { statementIngestQueue } from "./ingest";
 
 export { statementIngestQueue, txnEnrichQueue };
 
-/**
- * The Worker's single `queue()` entry point. Each queue has its own consumer function;
- * this only picks it by the queue's physical name (which includes the stage).
- */
 export async function queue(batch: MessageBatch<unknown>, env: CloudflareEnv): Promise<void> {
   if (batch.queue === env.STATEMENT_INGEST_QUEUE_NAME) {
     return statementIngestQueue(batch as MessageBatch<StatementIngestMessage>, env);

@@ -29,11 +29,8 @@ export type IngestResult = {
   neuronsEstimate: number;
 };
 
-/**
- * Temporary extraction artifacts, next to original.pdf. They are kept while a statement is
- * `needs_review` or `failed` (they explain what the model saw and answered), deleted as soon
- * as a run ends `parsed`, and always deleted with the statement.
- */
+// Kept while a statement is needs_review or failed, to show what the model saw; deleted once
+// parsed.
 export const artifactKeys = (statementId: string) => ({
   markdown: `${statementPrefix(statementId)}extracted.md`,
   extraction: `${statementPrefix(statementId)}extraction.json`,
@@ -51,12 +48,8 @@ function chunked<T>(items: T[], size: number): T[][] {
   return out;
 }
 
-/**
- * Runs extraction for one statement end to end:
- * PDF from R2 -> markdown (toMarkdown) -> LLM JSON -> reconcile -> transactions in D1 ->
- * txn-enrich message. Safe to run again for the same statement: fingerprints make inserts
- * idempotent, and rows from an earlier run that the new run no longer finds are removed.
- */
+// Safe to rerun: fingerprints make inserts idempotent and rows the new run no longer finds are
+// removed.
 export async function ingestStatement(
   deps: {
     db: Database;
@@ -68,9 +61,8 @@ export async function ingestStatement(
   const { db, env } = deps;
   const statement = await getStatementForExtraction(db, { id: statementId });
   if (!statement) {
-    // The statement was deleted, possibly while an earlier attempt was running: remove
-    // anything that attempt wrote after the deletion. Messages are only sent once the row
-    // exists, so a missing row means a deleted statement and its prefix belongs to no one.
+    // Messages are sent only after the row exists, so a missing row means a deleted statement:
+    // anything an earlier attempt wrote under its prefix belongs to no one.
     await deleteR2Prefix(env.STATEMENTS, statementPrefix(statementId));
     throw new PermanentIngestError("statement_not_found");
   }

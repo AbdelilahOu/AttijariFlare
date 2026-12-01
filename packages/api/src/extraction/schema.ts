@@ -3,11 +3,7 @@ import { z } from "zod";
 
 import { parseAmountToCentimes } from "./utils/money";
 
-/**
- * Normalizes a date the model returned to ISO `YYYY-MM-DD`. The prompt asks for ISO, but
- * day-first forms (31/10/2026, 31-10-26, 31.10.2026) are accepted so a near miss does not
- * cost a retry. Returns null when the value is not a real calendar date.
- */
+/** Day-first forms are accepted too, so a near miss does not cost a retry. */
 export function normalizeDate(value: string): string | null {
   const text = value.trim();
   let year: number;
@@ -49,7 +45,6 @@ const isoDate = z.string().transform((value, ctx) => {
   return normalized;
 });
 
-/** Money as the model returns it (MAD, decimal), converted to signed integer centimes. */
 const money = z.union([z.number(), z.string()]).transform((value, ctx) => {
   const centimes = parseAmountToCentimes(value);
   if (centimes === null) {
@@ -79,7 +74,6 @@ export const extractedTransactionSchema = z.object({
   type: transactionType,
 });
 
-/** What the model returns for one chunk of the statement, validated and in centimes. */
 export const chunkExtractionSchema = z.object({
   account_label: z
     .string()
@@ -95,11 +89,7 @@ export const chunkExtractionSchema = z.object({
 export type ExtractedTransaction = z.output<typeof extractedTransactionSchema>;
 export type ChunkExtraction = z.output<typeof chunkExtractionSchema>;
 
-/**
- * JSON schema sent as `response_format.json_schema`. Written by hand (rather than derived
- * from zod) so it stays small and uses only the keywords Workers AI JSON mode handles.
- * Amounts are decimal MAD numbers here; zod converts them to centimes afterwards.
- */
+/** Written by hand so it stays small and uses only keywords Workers AI JSON mode handles. */
 export const chunkExtractionJsonSchema = {
   type: "object",
   properties: {

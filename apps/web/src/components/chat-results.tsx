@@ -27,7 +27,6 @@ export function isToolPart(part: Part): part is ToolPart {
   return part.type in TOOL_LABELS;
 }
 
-/** One tool call: a status line while it runs, then its result as a table or chart. */
 export function ToolResult(props: { part: ToolPart }) {
   return (
     <Switch>

@@ -11,11 +11,8 @@ import { createChatAgent } from "./agent";
 
 /** Earlier messages sent back to the model, as text only, to keep each turn cheap. */
 export const MODEL_HISTORY_LIMIT = 10;
-/** Longest question a user can send. */
 export const MAX_QUESTION_LENGTH = 1000;
-/** Earlier answers are cut to this many characters before they go back to the model. */
 const MAX_HISTORY_TEXT = 4000;
-/** Frames larger than this are refused before they are parsed. */
 export const MAX_FRAME_BYTES = 64 * 1024;
 
 const GENERIC_ERROR = "The assistant could not answer. Try again in a moment.";
@@ -26,11 +23,7 @@ type TextMessage = {
   parts: { type: "text"; text: string }[];
 };
 
-/**
- * The conversation lives in the browser: each send carries the earlier messages and nothing is
- * stored on the server. This keeps the text of the last {@link MODEL_HISTORY_LIMIT} messages
- * and checks that the conversation ends with a question of the allowed length.
- */
+// The browser keeps the conversation; only the text of its last messages goes back to the model.
 export function modelHistory(messages: readonly UIMessage[]): TextMessage[] | null {
   const textOnly: TextMessage[] = [];
   for (const message of messages.slice(-MODEL_HISTORY_LIMIT)) {
@@ -58,16 +51,11 @@ export type ChatConnectionDeps = {
   db: Database;
   ai: Ai;
   userId: string;
-  /** Per-user message limit, checked once per question. */
   limiter: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
   send: (frame: WebSocketChatTransportResponse) => void;
 };
 
-/**
- * Serves one browser WebSocket with the AI SDK `WebSocketChatTransport` protocol: `send`
- * streams one answer as UI message chunks, `abort` stops it, and `resume` finds nothing to
- * resume because answers are not kept.
- */
+/** Nothing is kept on the server, so `resume` never has an answer to replay. */
 export function createChatConnection(deps: ChatConnectionDeps) {
   const active = new Map<string, AbortController>();
 
@@ -122,7 +110,7 @@ export function createChatConnection(deps: ChatConnectionDeps) {
   }
 
   return {
-    /** Handles one client frame. Malformed frames are dropped: they carry no request to answer. */
+    /** Malformed frames are dropped: they carry no request to answer. */
     async receive(text: string) {
       let value: unknown;
       try {
@@ -147,7 +135,6 @@ export function createChatConnection(deps: ChatConnectionDeps) {
       }
     },
 
-    /** Stops every answer in progress, for a closed socket. */
     close() {
       for (const controller of active.values()) controller.abort();
       active.clear();

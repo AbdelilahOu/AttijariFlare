@@ -56,7 +56,6 @@ export async function listOwnedCategoryIds(
   return rows.map((row) => row.id);
 }
 
-/** Replaces every allocation of one transaction atomically. An empty list clears them. */
 export async function replaceAllocations(
   db: Database,
   params: {
@@ -98,7 +97,6 @@ export async function deleteAllocation(db: Database, params: { userId: string; i
   return deleted;
 }
 
-/** Debit transactions for the allocation page: cash withdrawals first, then newest first. */
 export async function listDebitTransactions(
   db: Database,
   params: { userId: string; type?: TransactionType; limit: number },

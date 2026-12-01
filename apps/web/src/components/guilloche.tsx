@@ -1,8 +1,7 @@
 import { For } from "solid-js";
 
-// Fine-line rosette in the manner of banknote security printing. Each band is a set of
-// closed curves r(t) = radius + amplitude * sin(lobes * t + phase), drawn with hairlines so
-// the overlapping phases weave. Paths are computed once at module load.
+// Banknote-style rosette: each band is closed curves r(t) = radius + amplitude * sin(lobes * t +
+// phase).
 
 type Band = { radius: number; amplitude: number; lobes: number; curves: number; steps: number };
 

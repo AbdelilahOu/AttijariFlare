@@ -2,11 +2,8 @@ import { buildChunkMessages, buildRetryMessage, type ChatMessage } from "./promp
 import { type ChunkExtraction, chunkExtractionSchema, type ExtractedTransaction } from "./schema";
 import { chunkMarkdown, splitChunk } from "./utils/chunk";
 
-/**
- * Workers AI model used for extraction. It is on the JSON mode list
- * (https://developers.cloudflare.com/workers-ai/features/json-mode/) and handles French and
- * Arabic. Context window is 24k tokens, hence the chunking below.
- */
+// On the Workers AI JSON-mode list and reads French and Arabic; its 24k-token context forces
+// chunking.
 export const EXTRACTION_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 /** Neurons per million tokens for EXTRACTION_MODEL (Workers AI pricing page). */
@@ -15,19 +12,13 @@ const NEURONS_PER_M_OUTPUT = 204_805;
 
 /** Characters of markdown per model call. Keeps input and output well under 24k tokens. */
 export const CHUNK_MAX_CHARS = 6_000;
-/** Characters of the statement start passed as context with later chunks. */
 const HEADER_CHARS = 800;
 /** Model calls per chunk before it is split in two (or the extraction fails). */
 const ATTEMPTS_PER_CHUNK = 2;
-/** How many times a failing chunk may be halved. */
 const MAX_SPLIT_DEPTH = 2;
 
 export type ModelUsage = { inputTokens: number; outputTokens: number };
 
-/**
- * One structured-output model call. `data` is the parsed JSON (or the raw string when the
- * model returned text). Implemented with env.AI in the worker and with fakes in tests.
- */
 export type RunModel = (messages: ChatMessage[]) => Promise<{ data: unknown; usage: ModelUsage }>;
 
 export type ChunkAttempt = {
@@ -97,11 +88,7 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/**
- * Layout-agnostic extraction: splits the markdown into chunks, asks the model for
- * structured JSON per chunk, validates each answer with zod (retrying with the validation
- * error, then halving the chunk) and merges the chunks in document order.
- */
+/** A failing chunk is retried with the validation error, then halved. */
 export async function extractStatement(
   markdown: string,
   runModel: RunModel,
@@ -169,11 +156,8 @@ export async function extractStatement(
   };
 }
 
-/**
- * Merges chunk answers in document order: transactions are concatenated, the opening
- * balance and period start come from the first chunk that has them, the closing balance
- * and period end from the last.
- */
+// Opening balance and period start come from the first chunk that has them, closing ones from the
+// last.
 export function mergeChunks(parts: ChunkExtraction[]): Pick<
   StatementExtraction,
   "accountLabel" | "periodStart" | "periodEnd" | "openingBalance" | "closingBalance"

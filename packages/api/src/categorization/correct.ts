@@ -12,7 +12,6 @@ import { logError } from "../log";
 import { MERCHANT_DEFAULT_CONFIDENCE } from "./utils/decide";
 import { syncMerchantVector } from "./enrich";
 
-/** Raised by `correctCategory`. */
 export class CorrectCategoryError extends ServiceError<"NOT_FOUND" | "BAD_REQUEST"> {}
 
 export type CorrectCategoryDeps = {
@@ -33,13 +32,8 @@ export type CorrectCategoryResult = {
   vectorSynced: boolean;
 };
 
-/**
- * User correction: sets the row's category with source `user`, makes it the merchant's
- * default (so the next occurrence of the merchant gets it) and marks the merchant's vector
- * as confirmed for kNN. With `applyToMerchant`, the merchant's other rows that the user
- * did not set themselves take the category too. Returns how many such rows still differ,
- * so the caller can offer to apply it.
- */
+// Also makes it the merchant's default and confirms its vector for kNN. Returns how many of
+// the merchant's other rows still differ, so the caller can offer to apply it.
 export async function correctCategory(
   deps: CorrectCategoryDeps,
   input: CorrectCategoryInput,

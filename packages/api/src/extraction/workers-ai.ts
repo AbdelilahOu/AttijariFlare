@@ -4,7 +4,6 @@ import { chunkExtractionJsonSchema } from "./schema";
 /** Output token budget per call; a 6k-character chunk holds well under this many tokens of rows. */
 const MAX_OUTPUT_TOKENS = 6_000;
 
-/** RunModel backed by Workers AI JSON mode. */
 export function createWorkersAiRunner(ai: Ai): RunModel {
   return async (messages) => {
     const result = (await ai.run(EXTRACTION_MODEL, {

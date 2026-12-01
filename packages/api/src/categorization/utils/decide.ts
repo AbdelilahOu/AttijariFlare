@@ -1,14 +1,8 @@
-/**
- * Cosine similarity from which a confirmed neighbour's category is copied (bge-m3).
- * Unrelated short merchant names score around 0.4 to 0.6 with this model, spelling variants
- * of one merchant (city suffix, truncation) 0.85 and above.
- */
+/** Unrelated short merchant names score 0.4 to 0.6 with bge-m3; spellings of one merchant 0.85+. */
 export const VECTOR_MATCH_THRESHOLD = 0.82;
 
-/** Neighbours requested per merchant. */
 export const VECTOR_TOP_K = 5;
 
-/** LLM answers below this confidence are dropped and the row stays uncategorized. */
 export const MIN_LLM_CONFIDENCE = 0.3;
 
 /**
@@ -25,12 +19,7 @@ export type NeighbourMatch = {
 
 export type VectorDecision = { categoryId: string; confidence: number };
 
-/**
- * Picks a category from the nearest confirmed merchants. Only matches at or above the
- * threshold whose category still exists count. Each category is scored by the sum of its
- * matches' similarities; ties go to the category with the single best match. The reported
- * confidence is that category's best similarity. Returns null when nothing qualifies.
- */
+/** Each category scores the sum of its similarities; ties go to the single best match. */
 export function decideFromNeighbours(
   matches: readonly NeighbourMatch[],
   options: {
@@ -65,7 +54,6 @@ export function decideFromNeighbours(
   return { categoryId: winner.categoryId, confidence: Math.min(1, winner.best) };
 }
 
-/** Vectorize metadata stored with each merchant vector. */
 export type MerchantVectorMetadata = {
   user_id: string;
   merchant_id: string;
@@ -88,7 +76,6 @@ export function merchantVectorMetadata(merchant: {
   };
 }
 
-/** Reads a Vectorize match back into a NeighbourMatch, tolerating missing metadata. */
 export function toNeighbourMatch(match: {
   score: number;
   metadata?: Record<string, unknown> | null;

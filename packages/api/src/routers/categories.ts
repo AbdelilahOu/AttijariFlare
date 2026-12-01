@@ -42,7 +42,6 @@ async function guardUnique<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 export const categoriesRouter = {
-  /** The user's categories by name, with how many transactions use each. */
   list: protectedProcedure.handler(({ context }) =>
     listCategoriesWithUsage(context.db, { userId: context.session.user.id }),
   ),
@@ -70,10 +69,7 @@ export const categoriesRouter = {
     return row;
   }),
 
-  /**
-   * Deletes a category. Transactions and merchants using it become uncategorized; a category
-   * still used by allocations is refused, since an allocation must have a category.
-   */
+  /** A category still used by allocations is refused, since an allocation must have one. */
   delete: protectedProcedure.input(deleteCategorySchema).handler(async ({ context, input }) => {
     const userId = context.session.user.id;
     const used = await countAllocationsUsingCategory(context.db, { userId, categoryId: input.id });
