@@ -31,7 +31,7 @@ statements. There is no advertising, profiling, credit scoring, resale or sharin
 | Merchant name embeddings with `user_id`, `merchant_id`, `category_id`, `confirmed` | Category suggestions from similar merchants   | Vectorize `merchants`               |
 | Categories, corrections, splits and their notes                                    | Reports                                       | D1                                  |
 | When the privacy notice was accepted, and which version                            | Upload consent                                | D1 `user`                           |
-| Chat: your questions, the answers, and the transactions and totals looked up       | Chat history shown when you return            | D1 `chat_messages`                  |
+| Chat: your questions, the answers, and the transactions and totals looked up       | Only in the open page; nothing is stored      | Browser memory                      |
 | Temporary extraction files: the PDF's text and the model's answer                  | Debugging a statement that did not reconcile  | R2, see "Retention"                 |
 | Rate-limit counters: your IP or user id, and a count                               | Stop password guessing, upload and chat abuse | Cloudflare rate limiter, one minute |
 
@@ -52,19 +52,23 @@ receives it from appear in transfer descriptions and become merchant names.
    category of a close confirmed merchant of the same user, or one batched call to the same
    Llama model with the merchant name, one description cut to 80 characters, the type and
    direction, and the user's category names. No account data goes into any prompt.
-4. Chat (`POST /api/chat`): the question, the last 10 chat messages (their text only) and
-   today's date go to `@cf/openai/gpt-oss-120b` on Workers AI with a list of read-only tools:
+4. Chat (WebSocket `GET /api/chat`): the API checks the session and the page's origin, then
+   connects the browser to the user's `ChatAgent` Durable Object, created in the EU
+   jurisdiction. The conversation is kept only in the open page: each question is sent with the
+   text of the last 10 messages, and the Durable Object writes nothing to storage. The question,
+   that text and today's date go to `@cf/openai/gpt-oss-120b` on Workers AI with a list of read-only tools:
    recent, matching and largest transactions, spend by category, monthly totals, statements.
-   The Worker runs the tools the model picks for the signed-in user only (no tool takes a user
+   The Durable Object runs the tools the model picks for the signed-in user only (no tool takes a user
    id) and sends the model their results as text: dates, descriptions as printed, amounts,
    category and statement file names. Totals are computed in D1; the model only quotes them. The
-   question, the answer and the tool results are saved in D1 `chat_messages`.
+   answer streams back to the page and is not saved: leaving or reloading the page, or "New
+   chat", ends it.
 5. Pages: the web app reads only the signed-in user's rows.
 
 ## Processors and data location
 
-All processing runs on Cloudflare, acting as processor: Workers, D1, R2, Queues, Vectorize,
-Workers Rate Limiting (counters only) and Workers AI.
+All processing runs on Cloudflare, acting as processor: Workers, Durable Objects, D1, R2,
+Queues, Vectorize, Workers Rate Limiting (counters only) and Workers AI.
 
 Every resource that supports a Cloudflare jurisdiction uses `eu` in every deployed stage
 (previews and prod; local dev declares it too but runs on the developer's machine). Data in an
@@ -74,6 +78,8 @@ EU-jurisdiction resource is stored only in the European Union.
 - Prod R2 bucket: jurisdiction `eu`.
 - Prod Queues (statement ingest, transaction enrichment, and their dead-letter queues):
   jurisdiction `eu`.
+- Chat Durable Objects (`ChatAgent`): created with `jurisdiction("eu")`, so each one runs and
+  would store data only in the EU. They store nothing; the chat passes through them in memory.
 - These were checked with `cf d1 list`, `cf r2 buckets list --cf-r2-jurisdiction eu` and
   `cf queues list` on 2026-11-27. Until 2026-11-27 the prod D1 database and R2 bucket were in
   WNAM (western North America); they were copied to the EU
@@ -105,7 +111,6 @@ dashboard if Cloudflare offers that) and review the subprocessor list.
 | Original PDFs, statements, transactions, splits             | The user deletes the statement or the account                                                                                                                                               |
 | Merchants and their vectors                                 | No transaction references them any more (statement deletion), or account deletion                                                                                                           |
 | `extracted.md`, `extraction.json`                           | Deleted as soon as an extraction run ends `parsed`. Kept while the statement is `needs_review` or `failed`, so the user or operator can see what the model read; deleted with the statement |
-| Chat messages                                               | "New chat" (deletes the whole conversation) or account deletion                                                                                                                             |
 | Categories, consent record                                  | Account deletion                                                                                                                                                                            |
 | Sessions                                                    | Expiry (7 days) or account deletion                                                                                                                                                         |
 | Workers Logs (ids, counts, error kinds; no invocation logs) | 3 days on the Free plan                                                                                                                                                                     |
@@ -117,13 +122,14 @@ There are no other backups.
 ## User rights
 
 - Access: everything stored is visible in the app (statements, PDFs, transactions, categories,
-  splits, chat).
+  splits).
 - Correction: categories and splits can be edited; a statement can be re-extracted or deleted
   and uploaded again.
 - Deletion: deleting a statement deletes its PDF and extraction files, its transactions and
   splits, and the merchants and vectors only it used. "Delete my account" (account menu) deletes
-  every PDF, vector, finance row and chat message, then the user, its sessions and credentials.
-  Both are retried safely if they fail part-way. "New chat" deletes the whole conversation.
+  every PDF, vector and finance row, then the user, its sessions and credentials.
+  Both are retried safely if they fail part-way. Chats are never stored, so there is none to
+  delete.
 - Objection, and any other request: through the privacy contact above. Users can complain to
   the CNDP (https://www.cndp.ma/).
 

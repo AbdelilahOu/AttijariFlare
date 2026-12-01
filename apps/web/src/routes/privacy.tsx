@@ -42,10 +42,6 @@ const BLOCKS: Block[] = [
           include the names of people you send money to or receive it from), split allocations and
           their notes.
         </li>
-        <li>
-          Your chat with the assistant: your questions and its answers, with the transactions,
-          totals and statements it looked up to answer them.
-        </li>
         <li>When you accepted this notice, and which version.</li>
       </ul>
     ),
@@ -97,8 +93,8 @@ const BLOCKS: Block[] = [
           Totals are computed by the database; the model only quotes them.
         </li>
         <li>
-          The question, the answer and the looked-up results are saved so the conversation is there
-          when you come back.
+          Nothing from the chat is saved. The conversation stays in the open page only and ends when
+          you leave or reload it, or start a new chat.
         </li>
       </ol>
     ),
@@ -147,7 +143,6 @@ const BLOCKS: Block[] = [
           Deleted database rows can remain in Cloudflare D1's point-in-time recovery for up to 7
           days. Deleted PDFs are not kept.
         </li>
-        <li>Your chat: until you start a new chat, which deletes it, or delete your account.</li>
         <li>Server logs hold ids, counts and error kinds only, and expire after a few days.</li>
       </ul>
     ),
@@ -156,13 +151,12 @@ const BLOCKS: Block[] = [
     title: "Your rights",
     body: (
       <ul>
-        <li>See your data: it is all in the app (statements, transactions, categories, chat).</li>
+        <li>See your data: it is all in the app (statements, transactions, categories).</li>
         <li>Correct it: change any category or split; delete and re-upload a statement.</li>
         <li>
           Delete it: deleting a statement deletes its PDF, its transactions and splits, and the
-          merchants only it used. "New chat" deletes the conversation. "Delete my account" in the
-          account menu deletes everything, including the PDFs and embeddings, then the account
-          itself.
+          merchants only it used. "Delete my account" in the account menu deletes everything,
+          including the PDFs and embeddings, then the account itself.
         </li>
         <li>
           Under loi 09-08 you can also ask the controller for access, rectification or deletion, or

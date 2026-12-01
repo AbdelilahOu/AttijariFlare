@@ -1,14 +1,11 @@
-import type { ChatUIMessage } from "@attijari-flare/api/chat/agent";
-import { useQuery } from "@tanstack/solid-query";
 import { ArrowUp, MessagesSquare, Square, SquarePen } from "lucide";
-import { createEffect, createSignal, For, Show, untrack } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 
 import { isToolPart, ToolResult } from "~/components/chat-results";
 import Icon from "~/components/icon";
 import Seo from "~/components/seo";
-import { ErrorNotice, PageLoader, RequireSession } from "~/components/ui";
+import { ErrorNotice, RequireSession } from "~/components/ui";
 import { Chat, chatErrorMessage } from "~/lib/chat";
-import { client, orpc } from "~/utils/orpc";
 
 const SUGGESTIONS = [
   "Show my recent transactions",
@@ -23,50 +20,24 @@ export default function ChatRoute() {
     <>
       <Seo title="Chat - AttijariFlare" path="/chat" noindex />
       <RequireSession>
-        <ChatLoader />
+        <ChatPage />
       </RequireSession>
     </>
   );
 }
 
-function ChatLoader() {
-  // Loaded once per visit: a refetch would replace the conversation mid-answer.
-  const history = useQuery(() => ({
-    ...orpc.chat.history.queryOptions(),
-    gcTime: 0,
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-  }));
-  return (
-    <Show
-      when={history.data}
-      fallback={
-        <Show when={history.isError} fallback={<PageLoader />}>
-          <ErrorNotice title="Could not load the conversation" message={history.error?.message} />
-        </Show>
-      }
-    >
-      {(messages) => <ChatPage initial={messages()} />}
-    </Show>
-  );
-}
-
-function ChatPage(props: { initial: ChatUIMessage[] }) {
-  const [chat, setChat] = createSignal(new Chat(untrack(() => props.initial)));
+function ChatPage() {
+  const [chat, setChat] = createSignal(new Chat());
+  onCleanup(() => chat().close());
   const [draft, setDraft] = createSignal("");
   let bottom: HTMLDivElement | undefined;
 
   const busy = () => chat().status === "submitted" || chat().status === "streaming";
 
-  const [clearing, setClearing] = createSignal(false);
-  const clear = async () => {
-    setClearing(true);
-    try {
-      await client.chat.clear();
-      setChat(new Chat([]));
-    } finally {
-      setClearing(false);
-    }
+  // Nothing is stored on the server, so a new chat only drops the messages on this page.
+  const newChat = () => {
+    chat().close();
+    setChat(new Chat());
   };
 
   createEffect(
@@ -88,12 +59,7 @@ function ChatPage(props: { initial: ChatUIMessage[] }) {
       <div class="mb-4 flex items-center justify-between gap-3">
         <h1 class="text-xl font-semibold">Ask about your money</h1>
         <Show when={chat().messages.length > 0}>
-          <button
-            type="button"
-            class="btn-quiet"
-            disabled={busy() || clearing()}
-            onClick={() => void clear()}
-          >
+          <button type="button" class="btn-quiet" disabled={busy()} onClick={newChat}>
             <Icon icon={SquarePen} size={18} />
             New chat
           </button>
@@ -108,7 +74,7 @@ function ChatPage(props: { initial: ChatUIMessage[] }) {
           <p class="mt-3 font-medium">Ask a question about your statements</p>
           <p class="mt-1 text-sm text-ink-soft">
             Answers come from your own transactions. Amounts are added up by the app, not by the
-            model.
+            model. The chat is not saved: it ends when you leave or reload the page.
           </p>
           <ul class="mt-4 flex flex-wrap gap-2">
             <For each={SUGGESTIONS}>

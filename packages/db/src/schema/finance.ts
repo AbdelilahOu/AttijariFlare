@@ -168,16 +168,3 @@ export type Transaction = typeof transactions.$inferSelect;
 export type NewTransaction = typeof transactions.$inferInsert;
 export type TransactionAllocation = typeof transactionAllocations.$inferSelect;
 export type NewTransactionAllocation = typeof transactionAllocations.$inferInsert;
-
-/** Chat history: one running conversation per user, as AI SDK UI message parts (JSON). */
-export const chatMessages = sqliteTable(
-  "chat_messages",
-  {
-    id: id(),
-    userId: userId(),
-    role: text("role", { enum: ["user", "assistant"] }).notNull(),
-    parts: text("parts", { mode: "json" }).$type<unknown[]>().notNull(),
-    createdAt: timestamps.createdAt,
-  },
-  (table) => [index("chat_messages_user_id_created_at_idx").on(table.userId, table.createdAt)],
-);
