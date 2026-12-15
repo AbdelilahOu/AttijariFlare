@@ -1,4 +1,4 @@
-import { centimesToMad } from "@attijari-flare/api/allocations/money";
+import { centimesToMad } from "@attijari-flare/api/modules/allocations/allocations.money";
 
 const NBSP = " ";
 const NARROW_NBSP = " ";

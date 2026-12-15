@@ -4,7 +4,7 @@ import { Loading } from "solid-js";
 import { z } from "zod";
 
 import Loader from "~/components/loader";
-import Shell from "~/components/shell";
+import Shell from "~/components/app-shell";
 import { Router } from "~/router";
 import { createQueryClient } from "~/utils/orpc";
 
