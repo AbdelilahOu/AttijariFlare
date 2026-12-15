@@ -1,13 +1,13 @@
 import type { RouterClient } from "@orpc/server";
 
 import { publicProcedure } from "../index";
-import { accountRouter } from "./account";
-import { allocationsRouter } from "./allocations";
-import { categoriesRouter } from "./categories";
-import { extractionRouter } from "./extraction";
-import { reportsRouter } from "./reports";
-import { statementsRouter } from "./statements";
-import { transactionsRouter } from "./transactions";
+import { accountRouter } from "../modules/account/account.router";
+import { allocationsRouter } from "../modules/allocations/allocations.router";
+import { categoriesRouter } from "../modules/categories/categories.router";
+import { extractionRouter } from "../modules/extraction/extraction.router";
+import { reportsRouter } from "../modules/reports/reports.router";
+import { statementsRouter } from "../modules/statements/statements.router";
+import { transactionsRouter } from "../modules/transactions/transactions.router";
 
 export const appRouter = {
   account: accountRouter,

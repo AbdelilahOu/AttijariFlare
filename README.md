@@ -157,7 +157,7 @@ declaration with the CNDP under law 09-08 in Morocco.
 dev uses local D1). Previews are destroyed on PR close.
 
 The chat is a WebSocket from the page to the user's `ChatAgent` Durable Object
-(`apps/server/src/chat-agent.ts`), opened with `ENV.CHAT.jurisdiction("eu")`. It speaks the AI
+(`apps/server/src/adapters/chat-agent.ts`), opened with `ENV.CHAT.jurisdiction("eu")`. It speaks the AI
 SDK `WebSocketChatTransport` protocol and runs the agent next to the EU D1 database. Nothing is
 stored: the page holds the conversation and sends the text of the last 10 messages with each
 question.
@@ -172,17 +172,18 @@ per minute. Statement extraction uses the same daily allowance.
 ```
 attijari-flare/
 ├── apps/
-│   ├── web/              # Frontend (Solid)
-│   └── server/           # Backend (Hono, ORPC, queue consumers, ChatAgent Durable Object)
+│   ├── web/               # Frontend (Solid)
+│   │   ├── src/routes/    # Thin filesystem route wrappers
+│   │   ├── src/features/  # Feature folders (auth, categories, chat, landing, privacy, statements, transactions, withdrawals)
+│   │   └── src/components/# Shared UI and layout components (including app-shell/)
+│   └── server/            # Backend (Hono, oRPC, queue consumers, ChatAgent Durable Object)
+│       ├── src/http/      # Hono app, context, middleware, and HTTP routes
+│       ├── src/jobs/      # Queue router and consumers (ingest, enrich)
+│       └── src/adapters/  # Cloudflare runtime adapters (ChatAgent Durable Object, account deletion)
 ├── packages/
 │   ├── api/
-│   │   ├── schemas/        # oRPC input validation (zod), one file per router
-│   │   ├── routers/        # validate -> call -> shape, no business logic
-│   │   ├── extraction/     # PDF -> markdown -> LLM extraction -> transactions
-│   │   ├── categorization/ # Merchant matching, kNN + LLM categorization
-│   │   ├── allocations/    # Splitting a transaction across categories
-│   │   ├── reports/        # Aggregation for the reports and the chat tools
-│   │   └── chat/           # Chat agent (AI SDK ToolLoopAgent), its read-only tools, WebSocket protocol
+│   │   ├── src/routers/   # Root appRouter mounting every module router
+│   │   └── src/modules/   # Domain modules (account, allocations, categories, categorization, chat, extraction, reports, statements, transactions)
 │   ├── auth/
 │   └── db/
 │       └── queries/       # All DB reads/writes, one file per entity
