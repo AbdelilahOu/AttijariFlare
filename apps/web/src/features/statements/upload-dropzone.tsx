@@ -43,18 +43,18 @@ export function UploadDropzone(props: { onFiles: (list: FileList | null | undefi
       >
         <span
           class={[
-            "grid size-14 place-items-center rounded-full bg-flare text-flare-ink transition-transform duration-300",
-            dragging() ? "-translate-y-1 scale-110" : "group-hover:-translate-y-0.5",
+            "grid size-12 place-items-center rounded-control border border-rule bg-action text-action-ink transition-transform duration-300",
+            dragging() ? "-translate-y-1 scale-105" : "group-hover:-translate-y-0.5",
           ]}
         >
-          <Icon icon={CloudUpload} size={26} />
+          <Icon icon={CloudUpload} size={22} />
         </span>
         <div>
-          <p class="text-lg font-semibold">
+          <p class="text-base font-semibold">
             {dragging() ? "Drop to upload" : "Drop Attijari PDF statements here"}
           </p>
           <p id="upload-hint" class="mt-1 text-sm text-ink-soft">
-            or <span class="font-medium text-action underline">choose files</span>. PDF, up to 10 MB
+            or <span class="font-medium text-ink underline">choose files</span>. PDF, up to 10 MB
             each.
           </p>
         </div>
@@ -129,7 +129,7 @@ export function UploadQueueList(props: {
                           ? "bg-garnet"
                           : item.state === "done"
                             ? "bg-mint"
-                            : "bg-flare",
+                            : "bg-action",
                       ]}
                       style={{
                         transform: `scaleX(${item.state === "error" ? 1 : item.progress / 100})`,

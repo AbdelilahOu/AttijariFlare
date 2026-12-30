@@ -40,30 +40,42 @@ export function Money(props: {
 export type StatementStatus = "uploaded" | "extracting" | "parsed" | "needs_review" | "failed";
 
 const statusMeta: Record<StatementStatus, { label: string; icon: IconNode; class: string }> = {
-  uploaded: { label: "Queued", icon: Clock, class: "bg-paper-sunken text-ink-soft" },
+  uploaded: {
+    label: "Queued",
+    icon: Clock,
+    class: "border-rule bg-paper-sunken text-ink-soft",
+  },
   extracting: {
     label: "Extracting",
     icon: LoaderCircle,
-    class: "bg-action-tint text-action",
+    class: "border-rule-strong bg-action-tint text-ink",
   },
-  parsed: { label: "Parsed", icon: CircleCheck, class: "bg-mint-tint text-mint" },
+  parsed: {
+    label: "Parsed",
+    icon: CircleCheck,
+    class: "border-mint/25 bg-mint-tint text-mint",
+  },
   needs_review: {
     label: "Needs review",
     icon: FileSearch,
-    class: "bg-saffron-tint text-saffron",
+    class: "border-saffron/25 bg-saffron-tint text-saffron",
   },
-  failed: { label: "Failed", icon: CircleX, class: "bg-garnet-tint text-garnet" },
+  failed: {
+    label: "Failed",
+    icon: CircleX,
+    class: "border-garnet/25 bg-garnet-tint text-garnet",
+  },
 };
 
 export function StatusBadge(props: { status: StatementStatus }) {
   const meta = () => statusMeta[props.status];
   return (
     <span
-      class={`inline-flex items-center gap-1 rounded-full py-0.5 pr-2.5 pl-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-300 ${meta().class}`}
+      class={`inline-flex items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 ${meta().class}`}
     >
       <Icon
         icon={meta().icon}
-        size={14}
+        size={13}
         strokeWidth={2}
         class={props.status === "extracting" ? "motion-safe:animate-spin" : ""}
       />
@@ -74,11 +86,13 @@ export function StatusBadge(props: { status: StatementStatus }) {
 
 export function PageHeader(props: { title: string; description?: string; actions?: Element }) {
   return (
-    <header class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header class="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-5">
       <div class="min-w-0">
-        <h1 class="text-2xl font-semibold lg:text-3xl">{props.title}</h1>
+        <h1 class="font-serif text-2xl font-normal tracking-[-0.02em] text-ink lg:text-3xl">
+          {props.title}
+        </h1>
         <Show when={props.description}>
-          <p class="mt-2 max-w-[62ch] text-sm text-ink-soft">{props.description}</p>
+          <p class="mt-1.5 max-w-[62ch] text-sm text-ink-soft">{props.description}</p>
         </Show>
       </div>
       <Show when={props.actions}>
@@ -98,7 +112,7 @@ export function Section(props: {
   return (
     <section class={props.class ?? ""} aria-labelledby={props.titleId}>
       <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={props.titleId} class="text-lg font-semibold">
+        <h2 id={props.titleId} class="text-base font-semibold text-ink">
           {props.title}
         </h2>
         {props.action}
@@ -115,12 +129,12 @@ export function EmptyState(props: {
   action?: Element;
 }) {
   return (
-    <div class="flex flex-col items-start gap-3 rounded-panel border border-dashed border-rule-strong px-5 py-8 sm:items-center sm:text-center">
-      <span class="grid size-11 place-items-center rounded-full bg-action-tint text-action">
-        <Icon icon={props.icon} size={22} />
+    <div class="flex flex-col items-start gap-3 rounded-panel border border-dashed border-rule-strong bg-paper-raised/40 px-6 py-10 sm:items-center sm:text-center">
+      <span class="grid size-10 place-items-center rounded-control border border-rule bg-paper-sunken text-ink">
+        <Icon icon={props.icon} size={19} />
       </span>
       <div>
-        <p class="font-medium">{props.title}</p>
+        <p class="font-medium text-ink">{props.title}</p>
         <Show when={props.children}>
           <p class="mt-1 max-w-[52ch] text-sm text-ink-soft">{props.children}</p>
         </Show>
@@ -153,7 +167,7 @@ export function FieldError(props: { message: string | undefined }) {
     <Show when={props.message}>
       {(message) => (
         <p role="alert" class="arrive flex items-center gap-1.5 text-sm text-garnet">
-          <Icon icon={TriangleExclamationPoint} size={16} />
+          <Icon icon={TriangleExclamationPoint} size={15} />
           {message()}
         </p>
       )}
@@ -190,7 +204,7 @@ export function SkeletonRows(props: { rows?: number; class?: string }) {
 export function PageLoader() {
   return (
     <div class="grid min-h-[50vh] place-items-center text-ink-faint" role="status">
-      <Spinner class="size-6" />
+      <Spinner class="size-5" />
       <span class="sr-only">Loading</span>
     </div>
   );
@@ -200,9 +214,9 @@ export function SavedStamp(props: { label?: string }) {
   return (
     <span
       role="status"
-      class="stamp inline-flex items-center gap-1 rounded-full bg-mint-tint px-2 py-0.5 text-xs font-medium text-mint"
+      class="stamp inline-flex items-center gap-1 rounded-control border border-mint/25 bg-mint-tint px-2 py-0.5 text-xs font-medium text-mint"
     >
-      <Icon icon={CircleCheck} size={14} strokeWidth={2} />
+      <Icon icon={CircleCheck} size={13} strokeWidth={2} />
       {props.label ?? "Saved"}
     </span>
   );

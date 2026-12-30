@@ -4,7 +4,7 @@ import { useSession } from "~/lib/auth-client";
 import { Comparison } from "./comparison";
 import { DESCRIPTION, landingJsonLd } from "./content";
 import { Hero } from "./hero";
-import { ClosingCall, Faq, Features, HowItWorks, Joke, Privacy } from "./sections";
+import { ClosingCall, Faq, Features, HowItWorks, Privacy, Thesis } from "./sections";
 import { SiteFooter } from "./site-footer";
 
 export default function LandingPage() {
@@ -20,9 +20,9 @@ export default function LandingPage() {
       />
       <script type="application/ld+json" innerHTML={landingJsonLd()} />
 
-      <div class="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
+      <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <Hero signedIn={signedIn()} />
-        <Joke />
+        <Thesis />
         <HowItWorks />
         <Features />
         <Comparison />

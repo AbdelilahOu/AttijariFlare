@@ -55,7 +55,8 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
 
   return (
     <div class="w-full">
-      <h1 class="text-2xl font-semibold lg:text-3xl">Welcome back</h1>
+      <p class="eyebrow">Sign in</p>
+      <h1 class="mt-2 font-serif text-2xl font-normal lg:text-3xl">Welcome back</h1>
       <p class="mt-2 text-sm text-ink-soft">Sign in to review your statements.</p>
       <form method="post" onSubmit={submit} class="mt-8 space-y-4">
         <div>
@@ -93,7 +94,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
           fallback={
             <>
               Sign-ups are paused here, but you can{" "}
-              <a href={SELF_HOST_URL} class="link min-h-11" rel="noopener">
+              <a href={SELF_HOST_URL} class="link min-h-11 whitespace-nowrap" rel="noopener">
                 self-host it
               </a>
               .

@@ -55,7 +55,8 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
 
   return (
     <div class="w-full">
-      <h1 class="text-2xl font-semibold lg:text-3xl">Create your account</h1>
+      <p class="eyebrow">Get started</p>
+      <h1 class="mt-2 font-serif text-2xl font-normal lg:text-3xl">Create your account</h1>
       <p class="mt-2 text-sm text-ink-soft">
         This app has one owner. The first account created is the only one.
       </p>

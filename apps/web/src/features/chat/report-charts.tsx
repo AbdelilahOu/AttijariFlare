@@ -224,7 +224,7 @@ export function CategoryBars(props: { items: readonly BarItem[]; total: number }
             <div class="flex items-baseline justify-between gap-3 text-sm">
               <span class="flex min-w-0 items-baseline gap-2">
                 <span
-                  class={`inline-block size-2.5 shrink-0 translate-y-[1px] rounded-full ${item.color ? "" : (item.barClass ?? "bg-flare")}`}
+                  class={`inline-block size-2.5 shrink-0 translate-y-[1px] rounded-full ${item.color ? "" : (item.barClass ?? "bg-action")}`}
                   style={{ "background-color": item.color ?? undefined }}
                   aria-hidden="true"
                 />
@@ -247,11 +247,11 @@ export function CategoryBars(props: { items: readonly BarItem[]; total: number }
               </span>
             </div>
             <div
-              class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-paper-sunken"
+              class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-paper-sunken"
               aria-hidden="true"
             >
               <div
-                class={`meter h-full w-full rounded-full ${item.color ? "" : (item.barClass ?? "bg-flare")}`}
+                class={`meter h-full w-full rounded-full ${item.color ? "" : (item.barClass ?? "bg-action")}`}
                 style={{
                   transform: `scaleX(${item.amount / max()})`,
                   "background-color": item.color ?? undefined,
