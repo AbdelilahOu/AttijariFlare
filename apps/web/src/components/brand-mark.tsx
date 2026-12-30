@@ -1,6 +1,7 @@
 /**
- * AttijariFlare geometric brand mark: a precision 4-point architectural flare
- * with a central diamond aperture, designed for monochrome light/dark rendering.
+ * AttijariFlare geometric brand mark: a hollow curved 4-point flare matching
+ * the official app icon and OpenGraph mark, rendered via evenodd cutout so the
+ * center aperture stays transparent on any surface.
  */
 export default function BrandMark(props: { class?: string; size?: number }) {
   return (
@@ -12,21 +13,12 @@ export default function BrandMark(props: { class?: string; size?: number }) {
       class={props.class}
       aria-hidden="true"
     >
-      {/* Primary architectural 4-point flare */}
       <path
-        d="M14 2L16.85 11.15L26 14L16.85 16.85L14 26L11.15 16.85L2 14L11.15 11.15L14 2Z"
         fill="currentColor"
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M14 2Q15.4 12.6 26 14Q15.4 15.4 14 26Q12.6 15.4 2 14Q12.6 12.6 14 2ZM14 8.4Q14.5 13.5 19.6 14Q14.5 14.5 14 19.6Q13.5 14.5 8.4 14Q13.5 13.5 14 8.4Z"
       />
-      {/* Subtle diagonal precision rays */}
-      <path
-        d="M6.2 6.2L10.3 10.3M21.8 6.2L17.7 10.3M21.8 21.8L17.7 17.7M6.2 21.8L10.3 17.7"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="square"
-        opacity="0.45"
-      />
-      {/* Central diamond aperture */}
-      <path d="M14 11.4L16.6 14L14 16.6L11.4 14L14 11.4Z" fill="var(--paper)" />
     </svg>
   );
 }
