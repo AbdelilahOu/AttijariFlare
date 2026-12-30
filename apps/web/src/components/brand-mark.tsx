@@ -1,12 +1,12 @@
 /**
  * AttijariFlare geometric brand mark: a hollow curved 4-point flare matching
- * the official app icon and OpenGraph mark, rendered via evenodd cutout so the
- * center aperture stays transparent on any surface.
+ * the official app icon, favicon, and OpenGraph mark, rendered via evenodd
+ * cutout so the center aperture stays transparent on any surface.
  */
 export default function BrandMark(props: { class?: string; size?: number }) {
   return (
     <svg
-      viewBox="0 0 28 28"
+      viewBox="0 0 512 512"
       width={props.size ?? 24}
       height={props.size ?? 24}
       fill="none"
@@ -17,7 +17,7 @@ export default function BrandMark(props: { class?: string; size?: number }) {
         fill="currentColor"
         fill-rule="evenodd"
         clip-rule="evenodd"
-        d="M14 2Q15.4 12.6 26 14Q15.4 15.4 14 26Q12.6 15.4 2 14Q12.6 12.6 14 2ZM14 8.4Q14.5 13.5 19.6 14Q14.5 14.5 14 19.6Q13.5 14.5 8.4 14Q13.5 13.5 14 8.4Z"
+        d="M256 44C264 182 330 248 468 256C330 264 264 330 256 468C248 330 182 264 44 256C182 248 248 182 256 44ZM256 164C261 220 292 251 348 256C292 261 261 292 256 348C251 292 220 261 164 256C220 251 251 220 256 164Z"
       />
     </svg>
   );
