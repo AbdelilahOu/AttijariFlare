@@ -52,7 +52,7 @@ function CategoryManager() {
               <h2 id="category-list-title" class="mb-3 text-lg font-semibold">
                 {plural(rows().length, "category", "categories")}
               </h2>
-              <ul class="divide-y divide-rule overflow-hidden rounded-panel border border-rule bg-paper-raised">
+              <ul class="divide-y divide-rule overflow-hidden rounded-panel border border-rule bg-paper-card">
                 <For each={groupedCategories(rows())} keyed={(entry) => entry.category.id}>
                   {(entry) => (
                     <CategoryRow

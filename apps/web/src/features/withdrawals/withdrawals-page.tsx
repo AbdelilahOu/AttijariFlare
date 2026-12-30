@@ -67,28 +67,24 @@ function DebitList() {
                   const editorId = `split-${row().id}`;
                   const status = () =>
                     row().parts === 0
-                      ? { text: "Not split", class: "bg-paper-sunken text-ink-soft" }
+                      ? {
+                          text: "Not split",
+                          class: "border-rule bg-paper-sunken text-ink-soft",
+                        }
                       : row().remainder === 0
                         ? {
                             text: `${plural(row().parts, "part")}, fully split`,
-                            class: "bg-mint-tint text-mint",
+                            class: "border-mint/25 bg-mint-tint text-mint",
                           }
                         : {
                             text: `${plural(row().parts, "part")}`,
-                            class: "bg-saffron-tint text-saffron",
+                            class: "border-rule-strong bg-paper-raised text-ink",
                           };
                   return (
                     <li class="panel overflow-hidden">
                       <div class="flex flex-wrap items-start gap-x-4 gap-y-3 p-4">
-                        <span
-                          class={[
-                            "grid size-10 shrink-0 place-items-center rounded-full",
-                            isCash()
-                              ? "bg-saffron-tint text-saffron"
-                              : "bg-action-tint text-action",
-                          ]}
-                        >
-                          <Icon icon={isCash() ? Banknote : CreditCard} size={20} />
+                        <span class="grid size-9 shrink-0 place-items-center rounded-control border border-rule bg-paper-sunken text-ink">
+                          <Icon icon={isCash() ? Banknote : CreditCard} size={18} />
                         </span>
                         <div class="min-w-0 flex-1 basis-48">
                           <p class="font-medium break-words" dir="auto">
@@ -98,13 +94,14 @@ function DebitList() {
                             <span class="figures">{formatDate(row().bookingDate)}</span>
                             <span>{isCash() ? "Cash withdrawal" : "Debit"}</span>
                             <span
-                              class={`rounded-full px-2 py-0.5 font-medium transition-colors duration-300 ${status().class}`}
+                              class={`rounded-control border px-2 py-0.5 font-medium transition-colors duration-200 ${status().class}`}
                             >
                               {status().text}
                             </span>
                             <Show when={row().parts > 0 && row().remainder > 0}>
                               <span>
-                                <Money centimes={row().remainder} class="text-saffron" /> left
+                                <Money centimes={row().remainder} class="font-medium text-ink" />{" "}
+                                left
                               </span>
                             </Show>
                           </p>

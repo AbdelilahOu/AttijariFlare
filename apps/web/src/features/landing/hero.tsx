@@ -201,7 +201,7 @@ function HeroWorkspacePreview() {
                       </div>
                       <span class="hidden items-center gap-2 text-xs text-ink-soft sm:inline-flex">
                         <span
-                          class="inline-block size-2 shrink-0 rounded-full"
+                          class="inline-block size-2 shrink-0 rounded-[2px]"
                           style={{ background: line.color }}
                           aria-hidden="true"
                         />

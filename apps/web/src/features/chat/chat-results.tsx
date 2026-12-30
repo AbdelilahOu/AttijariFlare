@@ -109,7 +109,7 @@ function TransactionTable(props: { output: Output<"tool-searchTransactions"> }) 
                   </span>
                   <span class="flex items-center gap-1.5 text-xs text-ink-faint">
                     <span
-                      class="inline-block size-2 rounded-full bg-ink-faint"
+                      class="inline-block size-2 rounded-[2px] bg-ink-faint"
                       style={{ "background-color": row.categoryColor ?? undefined }}
                       aria-hidden="true"
                     />
@@ -144,7 +144,7 @@ function SpendResult(props: { output: Output<"tool-spendByCategory"> }) {
         key: "unallocated-cash",
         label: "Unallocated cash",
         amount: props.output.unallocatedCash,
-        barClass: "bg-saffron",
+        barClass: "bg-ink-soft",
         href: "/withdrawals",
       });
     }
@@ -182,7 +182,7 @@ function SpendResult(props: { output: Output<"tool-spendByCategory"> }) {
 
 function StatCard(props: { icon: IconNode; label: string; children: Element }) {
   return (
-    <div class="rounded-control bg-paper-sunken px-3 py-2.5">
+    <div class="rounded-control border border-rule bg-paper-raised px-3 py-2.5">
       <dt class="flex items-center gap-1.5 text-xs text-ink-soft">
         <Icon icon={props.icon} size={14} />
         {props.label}

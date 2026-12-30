@@ -26,9 +26,13 @@ export type TransactionRowData = {
 };
 
 export const sourceMeta: Record<string, { label: string; class: string; icon: typeof Sparkles }> = {
-  user: { label: "You", class: "bg-mint-tint text-mint", icon: UserRound },
-  vector: { label: "Similar merchant", class: "bg-action-tint text-action", icon: Waypoints },
-  llm: { label: "AI", class: "bg-saffron-tint text-saffron", icon: Sparkles },
+  user: { label: "You", class: "border-mint/25 bg-mint-tint text-mint", icon: UserRound },
+  vector: {
+    label: "Similar merchant",
+    class: "border-rule bg-paper-sunken text-ink-soft",
+    icon: Waypoints,
+  },
+  llm: { label: "AI", class: "border-rule-strong bg-paper-raised text-ink", icon: Sparkles },
 };
 
 export function typeLabel(value: string) {

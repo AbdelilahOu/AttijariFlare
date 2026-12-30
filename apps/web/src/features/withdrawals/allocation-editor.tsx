@@ -180,7 +180,7 @@ function AllocationForm(props: {
 
   const meterRatio = () => (total() > 0 ? Math.min(1, allocated() / total()) : 0);
   const balanceTone = () =>
-    remainder() < 0 ? "text-garnet" : remainder() === 0 ? "text-mint" : "text-saffron";
+    remainder() < 0 ? "text-garnet" : remainder() === 0 ? "text-mint" : "text-ink";
 
   return (
     <form onSubmit={submit} class="space-y-4 rounded-panel border border-rule bg-paper p-3 sm:p-4">
@@ -207,10 +207,10 @@ function AllocationForm(props: {
             </Show>
           </span>
         </div>
-        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-sunken" aria-hidden="true">
+        <div class="mt-2 h-1.5 overflow-hidden rounded-[1px] bg-paper-sunken" aria-hidden="true">
           <div
             class={[
-              "meter h-full w-full rounded-full",
+              "meter h-full w-full rounded-[1px]",
               remainder() < 0 ? "bg-garnet" : remainder() === 0 ? "bg-mint" : "bg-action",
             ]}
             style={{ transform: `scaleX(${meterRatio()})` }}

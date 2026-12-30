@@ -8,8 +8,8 @@ export function ConsentNotice(props: { pending: boolean; error?: string; onAccep
   return (
     <div class="panel space-y-4 p-5" role="region" aria-labelledby="consent-title">
       <div class="flex items-start gap-3">
-        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-action-tint text-action">
-          <Icon icon={ShieldCheck} size={20} />
+        <span class="grid size-9 shrink-0 place-items-center rounded-control border border-rule bg-paper-sunken text-ink">
+          <Icon icon={ShieldCheck} size={18} />
         </span>
         <div>
           <h3 id="consent-title" class="font-semibold">

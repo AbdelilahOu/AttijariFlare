@@ -176,7 +176,7 @@ export function Features() {
                       <span>RETRAIT GAB · 1 000,00 MAD</span>
                       <span class="font-medium text-mint">Fully split</span>
                     </div>
-                    <div class="mt-2 flex h-1.5 overflow-hidden rounded-full bg-paper-sunken">
+                    <div class="mt-2 flex h-1.5 overflow-hidden rounded-[1px] bg-paper-sunken">
                       <span class="w-[52%] bg-ink" />
                       <span class="w-[28%] bg-ink/50" />
                       <span class="w-[20%] bg-mint" />

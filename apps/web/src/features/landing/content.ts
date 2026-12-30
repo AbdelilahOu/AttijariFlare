@@ -43,7 +43,7 @@ export const EXAMPLE_LINES = [
     date: "9 Oct",
     text: "RETRAIT GAB AGENCE DEMO",
     category: "Cash, split 3 ways",
-    color: "#c98a1b",
+    color: "#64748b",
     amount: -100000,
   },
   {

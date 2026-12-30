@@ -97,15 +97,15 @@ export function UploadQueueList(props: {
               <div class="flex items-center gap-3 text-sm">
                 <span
                   class={[
-                    "grid size-9 shrink-0 place-items-center rounded-full transition-colors duration-300",
+                    "grid size-9 shrink-0 place-items-center rounded-control border transition-colors duration-200",
                     item.state === "error"
-                      ? "bg-garnet-tint text-garnet"
+                      ? "border-garnet/25 bg-garnet-tint text-garnet"
                       : item.state === "done"
-                        ? "bg-mint-tint text-mint"
-                        : "bg-action-tint text-action",
+                        ? "border-mint/25 bg-mint-tint text-mint"
+                        : "border-rule bg-paper-sunken text-ink",
                   ]}
                 >
-                  <Icon icon={item.state === "done" ? CircleCheck : FileText} size={18} />
+                  <Icon icon={item.state === "done" ? CircleCheck : FileText} size={17} />
                 </span>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-baseline justify-between gap-3">
@@ -115,7 +115,7 @@ export function UploadQueueList(props: {
                     </span>
                   </div>
                   <div
-                    class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-paper-sunken"
+                    class="mt-2 h-1.5 w-full overflow-hidden rounded-[1px] bg-paper-sunken"
                     role="progressbar"
                     aria-label={`Upload of ${item.name}`}
                     aria-valuemin="0"
@@ -124,7 +124,7 @@ export function UploadQueueList(props: {
                   >
                     <div
                       class={[
-                        "meter h-full w-full rounded-full",
+                        "meter h-full w-full rounded-[1px]",
                         item.state === "error"
                           ? "bg-garnet"
                           : item.state === "done"

@@ -77,7 +77,7 @@ export function Sheet(props: {
   return (
     <dialog
       ref={dialog.ref}
-      class="sheet mx-0 mt-auto mb-0 max-h-[85svh] w-full max-w-none rounded-t-[1.25rem] bg-paper-raised p-0 text-ink shadow-overlay sm:m-auto sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-panel"
+      class="sheet mx-0 mt-auto mb-0 max-h-[85svh] w-full max-w-none rounded-t-panel border-t border-rule bg-paper-card p-0 text-ink shadow-overlay sm:m-auto sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-panel sm:border"
       aria-labelledby={titleId}
       onClose={() => props.onClose()}
       onClick={(event) => dialog.onBackdrop(event, props.onClose)}

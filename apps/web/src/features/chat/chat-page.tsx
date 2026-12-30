@@ -169,7 +169,7 @@ function ChatPage() {
       />
 
       <form
-        class="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mt-4 flex items-end gap-2 rounded-panel border border-rule-strong bg-paper-raised p-2 shadow-sm lg:bottom-6"
+        class="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mt-4 flex items-end gap-2 rounded-panel border border-rule-strong bg-paper-card p-2 shadow-raised lg:bottom-6"
         onSubmit={(event) => {
           event.preventDefault();
           send(draft());

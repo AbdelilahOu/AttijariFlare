@@ -129,7 +129,7 @@ export function MonthlyChart(props: {
                     y={0}
                     width={groupWidth() - 4}
                     height={CHART_HEIGHT + LABEL_HEIGHT}
-                    rx="8"
+                    rx="2"
                     class={[
                       "transition-[fill] duration-200",
                       selected()
@@ -142,9 +142,9 @@ export function MonthlyChart(props: {
                     y={1}
                     width={groupWidth() - 2}
                     height={CHART_HEIGHT + LABEL_HEIGHT - 2}
-                    rx="9"
+                    rx="3"
                     fill="none"
-                    stroke-width="2"
+                    stroke-width="1.5"
                     class="stroke-action opacity-0 group-focus-visible:opacity-100"
                   />
                   <g class="transition-opacity duration-200" opacity={selected() ? 1 : 0.42}>
@@ -153,7 +153,7 @@ export function MonthlyChart(props: {
                       y={CHART_HEIGHT - inHeight()}
                       width={barWidth()}
                       height={inHeight()}
-                      rx="3"
+                      rx="1"
                       class="fill-mint"
                     />
                     <rect
@@ -161,7 +161,7 @@ export function MonthlyChart(props: {
                       y={CHART_HEIGHT - outHeight()}
                       width={barWidth()}
                       height={outHeight()}
-                      rx="3"
+                      rx="1"
                       class="fill-chart-out"
                     />
                   </g>
@@ -188,10 +188,10 @@ export function MonthlyChart(props: {
       >
         <span class="sr-only">Money in and out per month, in MAD. Select a month to view it.</span>
         <span class="flex items-center gap-1.5">
-          <span class="inline-block size-2.5 rounded-[3px] bg-mint" aria-hidden="true" /> Money in
+          <span class="inline-block size-2.5 rounded-[1px] bg-mint" aria-hidden="true" /> Money in
         </span>
         <span class="flex items-center gap-1.5">
-          <span class="inline-block size-2.5 rounded-[3px] bg-chart-out" aria-hidden="true" /> Money
+          <span class="inline-block size-2.5 rounded-[1px] bg-chart-out" aria-hidden="true" /> Money
           out
         </span>
         <span class="text-ink-faint">Select a month to view it</span>
@@ -224,7 +224,7 @@ export function CategoryBars(props: { items: readonly BarItem[]; total: number }
             <div class="flex items-baseline justify-between gap-3 text-sm">
               <span class="flex min-w-0 items-baseline gap-2">
                 <span
-                  class={`inline-block size-2.5 shrink-0 translate-y-[1px] rounded-full ${item.color ? "" : (item.barClass ?? "bg-action")}`}
+                  class={`inline-block size-2 shrink-0 translate-y-[1px] rounded-[2px] ${item.color ? "" : (item.barClass ?? "bg-action")}`}
                   style={{ "background-color": item.color ?? undefined }}
                   aria-hidden="true"
                 />
@@ -247,11 +247,11 @@ export function CategoryBars(props: { items: readonly BarItem[]; total: number }
               </span>
             </div>
             <div
-              class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-paper-sunken"
+              class="mt-1.5 h-1.5 w-full overflow-hidden rounded-[1px] bg-paper-sunken"
               aria-hidden="true"
             >
               <div
-                class={`meter h-full w-full rounded-full ${item.color ? "" : (item.barClass ?? "bg-action")}`}
+                class={`meter h-full w-full rounded-[1px] ${item.color ? "" : (item.barClass ?? "bg-action")}`}
                 style={{
                   transform: `scaleX(${item.amount / max()})`,
                   "background-color": item.color ?? undefined,

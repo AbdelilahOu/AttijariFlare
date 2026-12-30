@@ -38,9 +38,9 @@ export function ThemePicker() {
               type="button"
               aria-pressed={theme() === option.value ? "true" : "false"}
               class={[
-                "flex min-h-9 items-center justify-center gap-1.5 rounded-[0.5rem] text-xs transition-colors duration-150",
+                "flex min-h-9 items-center justify-center gap-1.5 rounded-control text-xs transition-colors duration-150",
                 theme() === option.value
-                  ? "bg-paper-raised font-medium text-ink shadow-raised"
+                  ? "bg-paper-card font-medium text-ink shadow-raised"
                   : "text-ink-soft hover:text-ink",
               ]}
               onClick={() => setTheme(option.value)}

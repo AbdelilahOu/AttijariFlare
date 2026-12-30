@@ -75,7 +75,7 @@ export function CategoryRow(props: {
         fallback={
           <div class={["flex items-center gap-3", { "pl-6 sm:pl-8": props.depth > 0 }]}>
             <span
-              class="size-4 shrink-0 rounded-full ring-2 ring-paper-raised outline outline-1 outline-rule-strong transition-colors duration-300"
+              class="size-3.5 shrink-0 rounded-[2px] ring-1 ring-rule-strong transition-colors duration-200"
               style={{ background: props.category.color ?? DEFAULT_COLOR }}
               aria-hidden="true"
             />

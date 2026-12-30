@@ -4,9 +4,9 @@ export function ColorInput(props: {
   label?: string;
 }) {
   return (
-    <span class="relative block h-11 w-full overflow-hidden rounded-control border border-rule-strong bg-paper-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
+    <span class="relative block h-10 w-full overflow-hidden rounded-control border border-rule-strong bg-paper-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
       <span
-        class="absolute inset-1.5 rounded-[0.4rem] transition-colors duration-200"
+        class="absolute inset-1.5 rounded-[1px] transition-colors duration-200"
         style={{ background: props.value }}
         aria-hidden="true"
       />

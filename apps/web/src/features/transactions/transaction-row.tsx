@@ -91,7 +91,7 @@ export function TransactionRow(props: {
         <div class="col-span-2 flex flex-wrap items-center gap-2 xl:col-span-1 xl:col-start-3 xl:row-start-1">
           <div class="relative min-w-0 flex-1">
             <span
-              class="pointer-events-none absolute top-1/2 left-3 size-2.5 -translate-y-1/2 rounded-full transition-colors duration-300"
+              class="pointer-events-none absolute top-1/2 left-3 size-2 -translate-y-1/2 rounded-[2px] transition-colors duration-300"
               style={{ background: props.row.categoryColor ?? "var(--rule-strong)" }}
               aria-hidden="true"
             />
@@ -148,7 +148,7 @@ export function TransactionRow(props: {
         >
           {(meta) => (
             <span
-              class={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${meta().class}`}
+              class={`inline-flex items-center gap-1 rounded-control border px-2 py-0.5 text-xs font-medium ${meta().class}`}
             >
               <Icon icon={meta().icon} size={13} strokeWidth={2} />
               {meta().label}
