@@ -55,33 +55,47 @@ function ChatPage() {
 
   return (
     <div class="mx-auto flex max-w-3xl flex-col">
-      <div class="mb-4 flex items-center justify-between gap-3">
-        <h1 class="text-xl font-semibold">Ask about your money</h1>
+      <div class="mb-6 flex items-end justify-between gap-3 border-b border-rule pb-4">
+        <div>
+          <p class="eyebrow">Assistant</p>
+          <h1 class="mt-1 font-serif text-2xl font-normal tracking-[-0.02em] lg:text-3xl">
+            Ask about your money
+          </h1>
+        </div>
         <Show when={chat().messages.length > 0}>
-          <button type="button" class="btn-quiet" disabled={busy()} onClick={newChat}>
-            <Icon icon={SquarePen} size={18} />
+          <button
+            type="button"
+            class="btn-quiet min-h-9 px-3 text-xs"
+            disabled={busy()}
+            onClick={newChat}
+          >
+            <Icon icon={SquarePen} size={15} />
             New chat
           </button>
         </Show>
       </div>
 
       <Show when={chat().messages.length === 0}>
-        <div class="rounded-panel border border-dashed border-rule-strong px-5 py-8">
-          <span class="grid size-11 place-items-center rounded-full bg-action-tint text-action">
-            <Icon icon={MessagesSquare} size={22} />
-          </span>
-          <p class="mt-3 font-medium">Ask a question about your statements</p>
-          <p class="mt-1 text-sm text-ink-soft">
-            Answers come from your own transactions. Amounts are added up by the app, not by the
-            model. The chat is not saved: it ends when you leave or reload the page.
-          </p>
-          <ul class="mt-4 flex flex-wrap gap-2">
+        <div class="rounded-panel border border-rule bg-paper-raised/50 p-6 sm:p-7">
+          <div class="flex items-center gap-3">
+            <span class="grid size-9 place-items-center rounded-control border border-rule bg-paper-card text-ink">
+              <Icon icon={MessagesSquare} size={18} />
+            </span>
+            <div>
+              <p class="font-medium text-ink">Ask a question about your statements</p>
+              <p class="text-xs text-ink-soft">
+                Totals are computed directly in SQL from your transactions. Conversations are never
+                saved.
+              </p>
+            </div>
+          </div>
+          <ul class="mt-5 grid gap-2 sm:grid-cols-2">
             <For each={SUGGESTIONS}>
               {(suggestion) => (
                 <li>
                   <button
                     type="button"
-                    class="min-h-11 rounded-full border border-rule-strong px-4 text-left text-sm transition-colors hover:bg-paper-sunken"
+                    class="flex min-h-11 w-full items-center rounded-control border border-rule bg-paper-card px-3.5 py-2 text-left text-sm text-ink-soft transition-colors hover:border-rule-strong hover:bg-paper-raised hover:text-ink"
                     onClick={() => send(suggestion)}
                   >
                     {suggestion}

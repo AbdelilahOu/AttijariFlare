@@ -184,9 +184,12 @@ export default function PrivacyPage() {
         description="What AttijariFlare stores from your Attijariwafa bank statements, why, where it is processed (Cloudflare), how long it is kept and how to delete it."
         path="/privacy"
       />
-      <article class="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 sm:px-6 lg:pt-12">
-        <h1 class="text-3xl font-semibold lg:text-4xl">Privacy</h1>
-        <p class="mt-3 text-ink-soft">
+      <article class="mx-auto w-full max-w-3xl px-4 pt-8 pb-20 sm:px-6 lg:pt-14">
+        <p class="eyebrow">Privacy &amp; Data Protection</p>
+        <h1 class="mt-2 font-serif text-3xl font-normal tracking-[-0.025em] lg:text-4xl">
+          Privacy notice
+        </h1>
+        <p class="mt-3 border-b border-rule pb-6 text-sm text-ink-soft">
           Your bank statements are personal and financial data. This page says what happens to them.
           Version {PRIVACY_VERSION}.
         </p>

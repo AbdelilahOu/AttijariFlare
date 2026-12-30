@@ -1,7 +1,9 @@
 import { useLocation } from "@solidjs/router";
+import { Check } from "lucide";
 import { createSignal, Match, Show, Switch } from "solid-js";
 
-import Guilloche from "~/components/guilloche";
+import BrandMark from "~/components/brand-mark";
+import Icon from "~/components/icon";
 import Seo from "~/components/seo";
 import SignInForm from "~/features/auth/sign-in-form";
 import SignUpForm from "~/features/auth/sign-up-form";
@@ -31,21 +33,40 @@ export default function Login() {
         }
         path="/login"
       />
-      <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16 lg:pt-10">
-        <aside class="relative hidden overflow-hidden rounded-[1.25rem] bg-rail p-10 text-rail-ink lg:flex lg:min-h-[32rem] lg:flex-col lg:justify-end">
-          <Guilloche
-            draw
-            class="pointer-events-none absolute -top-24 -right-24 size-[30rem] text-flare/35"
-          />
-          <p class="relative max-w-[18ch] text-3xl leading-tight font-semibold">
-            Every dirham from your statements, in its place.
-          </p>
-          <p class="relative mt-4 max-w-[44ch] text-rail-ink-soft">
-            Upload the monthly Attijari PDF, check the few lines the app is unsure about, and read
-            where the money went.
-          </p>
+      <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-6 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16 lg:pt-12">
+        <aside class="hidden overflow-hidden rounded-panel border border-rule bg-rail p-10 text-rail-ink lg:flex lg:min-h-[34rem] lg:flex-col lg:justify-between">
+          <div class="flex items-center gap-2.5">
+            <BrandMark size={20} class="text-rail-ink" />
+            <span class="font-mono text-[0.6875rem] tracking-[0.09em] text-rail-ink-soft uppercase">
+              AttijariFlare · Personal Ledger
+            </span>
+          </div>
+
+          <div>
+            <p class="max-w-[18ch] font-serif text-3xl leading-[1.12] font-normal tracking-[-0.02em] sm:text-4xl">
+              Every dirham from your statements, in its place.
+            </p>
+            <p class="mt-4 max-w-[44ch] text-sm leading-relaxed text-rail-ink-soft">
+              Upload the monthly Attijariwafa PDF, verify the balance check, and ask plain questions
+              about where your money went.
+            </p>
+
+            <div class="mt-8 rounded-control border border-rail-line bg-rail-surface p-4 text-xs">
+              <div class="flex items-center justify-between text-rail-ink-soft">
+                <span class="font-mono uppercase tracking-[0.06em]">Reconciliation</span>
+                <span class="inline-flex items-center gap-1 font-mono text-mint-on-rail">
+                  <Icon icon={Check} size={13} strokeWidth={2.25} />
+                  VERIFIED
+                </span>
+              </div>
+              <p class="figures mt-2 font-mono text-sm text-rail-ink">
+                Opening + Extracted rows = Closing balance
+              </p>
+            </div>
+          </div>
         </aside>
-        <div class="flex items-center lg:py-10">
+
+        <div class="flex items-center lg:py-8">
           <Switch>
             <Match when={showSignIn()}>
               <SignInForm onSwitchToSignUp={() => setShowSignIn(false)} />

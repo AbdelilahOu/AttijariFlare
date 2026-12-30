@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#141413" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5" />
+  <path
+    fill="#f7f6f3"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M32 10Q34.8 29.2 54 32Q34.8 34.8 32 54Q29.2 34.8 10 32Q29.2 29.2 32 10ZM32 21.8Q33 31 42.2 32Q33 33 32 42.2Q31 33 21.8 32Q31 31 32 21.8Z"
+  />
+</svg>

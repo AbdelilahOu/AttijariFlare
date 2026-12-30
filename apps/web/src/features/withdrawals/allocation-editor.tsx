@@ -211,7 +211,7 @@ function AllocationForm(props: {
           <div
             class={[
               "meter h-full w-full rounded-full",
-              remainder() < 0 ? "bg-garnet" : remainder() === 0 ? "bg-mint" : "bg-flare",
+              remainder() < 0 ? "bg-garnet" : remainder() === 0 ? "bg-mint" : "bg-action",
             ]}
             style={{ transform: `scaleX(${meterRatio()})` }}
           />

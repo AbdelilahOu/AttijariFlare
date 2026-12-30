@@ -41,9 +41,9 @@ export function StatementList(props: {
           </Show>
         }
       >
-        <div class="overflow-hidden rounded-panel border border-rule bg-paper-raised">
+        <div class="overflow-hidden rounded-panel border border-rule bg-paper-card">
           <div
-            class="hidden grid-cols-[minmax(0,1fr)_15rem_9rem_7rem_12rem] gap-4 border-b border-rule bg-paper-sunken/60 px-4 py-2.5 text-xs font-medium text-ink-soft xl:grid"
+            class="hidden grid-cols-[minmax(0,1fr)_15rem_9rem_7rem_12rem] gap-4 border-b border-rule bg-paper-sunken/70 px-4 py-2.5 font-mono text-[0.6875rem] font-medium tracking-[0.06em] text-ink-soft uppercase xl:grid"
             aria-hidden="true"
           >
             <span>File</span>

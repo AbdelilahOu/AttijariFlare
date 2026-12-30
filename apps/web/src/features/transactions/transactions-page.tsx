@@ -122,7 +122,7 @@ function TransactionList() {
           <Icon icon={SlidersHorizontal} size={18} />
           <span class="hidden sm:inline">Filters</span>
           <Show when={activeFilters() > 0}>
-            <span class="figures grid size-5 place-items-center rounded-full bg-flare text-[0.6875rem] text-flare-ink">
+            <span class="figures grid size-5 place-items-center rounded-control bg-action text-[0.6875rem] text-action-ink">
               {activeFilters()}
             </span>
           </Show>
@@ -212,9 +212,9 @@ function TransactionList() {
                 </EmptyState>
               }
             >
-              <div class="overflow-hidden rounded-panel border border-rule bg-paper-raised">
+              <div class="overflow-hidden rounded-panel border border-rule bg-paper-card">
                 <div
-                  class="hidden grid-cols-[6.5rem_minmax(0,1fr)_19rem_9.5rem] gap-4 border-b border-rule bg-paper-sunken/60 px-4 py-2.5 text-xs font-medium text-ink-soft xl:grid"
+                  class="hidden grid-cols-[6.5rem_minmax(0,1fr)_19rem_9.5rem] gap-4 border-b border-rule bg-paper-sunken/70 px-4 py-2.5 font-mono text-[0.6875rem] font-medium tracking-[0.06em] text-ink-soft uppercase xl:grid"
                   aria-hidden="true"
                 >
                   <span>Date</span>

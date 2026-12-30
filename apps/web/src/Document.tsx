@@ -13,8 +13,8 @@ export default function Document(props: ParentProps) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)" />
         <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin="anonymous" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <script nonce={typeof nonce === "string" ? nonce : undefined} innerHTML={THEME_SCRIPT} />
